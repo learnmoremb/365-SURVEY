@@ -1,5 +1,5 @@
 """
-Settings for the ZESA 2026 Stakeholder Satisfaction Survey.
+Settings for the Stakeholder Satisfaction Survey.
 
 Everything that differs between a laptop and the Ubuntu server is read from
 environment variables, so the same code runs in both places.
@@ -124,4 +124,4 @@ SURVEY_MAX_RESPONSES_PER_DEVICE = int(env("SURVEY_MAX_RESPONSES_PER_DEVICE", "3"
 SURVEY_EMAIL_PEPPER = env("SURVEY_EMAIL_PEPPER", SECRET_KEY)
 
 # Appended to CSS/JS links (?v=) so browsers fetch new files after a deploy.
-ASSET_VERSION = env("ASSET_VERSION", "4")
+ASSET_VERSION = env("ASSET_VERSION", "9")

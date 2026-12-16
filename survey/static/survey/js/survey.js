@@ -290,3 +290,13 @@
   });
   updateStop(); refresh();
 })();
+
+/* Landing timeline: a tap on a touch screen pauses or resumes it (a mouse pauses it by hovering). */
+(function () {
+  var wrap = document.querySelector(".tl-wrap");
+  if (!wrap) return;
+  wrap.addEventListener("pointerup", function (e) {
+    if (e.pointerType === "mouse" || e.target.closest("a")) return;
+    wrap.classList.toggle("is-paused");
+  });
+})();

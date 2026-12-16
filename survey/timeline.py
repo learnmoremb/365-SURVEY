@@ -13,7 +13,7 @@ picks one with breakpoints:
 import calendar
 from datetime import date
 
-from .headlines import HEADLINES, YEAR
+from .headlines import HEADLINES, THEMES, YEAR
 
 COLOURS = ["navy", "yellow", "red", "cyan", "green"]
 
@@ -47,16 +47,14 @@ def _layout(items, cfg):
 
 def build():
     start = date(YEAR, 1, 1)
+    entries = [{**h, "theme": False} for h in HEADLINES] + [{**t, "theme": True} for t in THEMES]
+    entries.sort(key=lambda e: e["date"])
     items = []
-    for i, h in enumerate(HEADLINES):
+    for h in entries:
         day = (h["date"] - start).days
         month_index = h["date"].month - 1
-        image = h.get("image", "bulb")
-        if "." not in image:
-            image += ".svg"
         items.append({**h, "day": day, "colour": COLOURS[month_index % len(COLOURS)],
-                      "image": f"survey/img/journey/{image}",
-                      "photo": not image.endswith(".svg")})
+                      "image": f"survey/img/journey/photos/{h['photo']}.jpg"})
 
     widths, ends, per_layout = {}, {}, {}
     for name, cfg in LAYOUTS.items():

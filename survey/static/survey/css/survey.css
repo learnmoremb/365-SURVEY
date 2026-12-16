@@ -192,11 +192,25 @@ main { flex: 1; position: relative; display: flex; flex-direction: column; }
 }
 
 /* ---- Timeline drawing --------------------------------------------------- */
-.tl-track { position: absolute; top: 0; bottom: 0; left: 0; display: flex; width: calc(var(--w) * 2); animation: tl-scroll 150s linear infinite; }
-.tl-compact .tl-track, .tl-single .tl-track { animation-duration: 110s; }
-.tl:hover .tl-track, .tl:focus-within .tl-track { animation-play-state: paused; }
-@keyframes tl-scroll { from { transform: translateX(-50%); } to { transform: translateX(0); } }
-@media (prefers-reduced-motion: reduce) { .tl-track { animation: none; transform: translateX(-50%); } }
+/* The year is shown once. It moves from 1 January to 31 December, holds on
+   December, fades out, and fades back in on January - always in date order. */
+.tl-track {
+  position: absolute; top: 0; bottom: 0; left: 0; width: var(--w);
+  --travel: min(0px, calc(100cqw - var(--w)));
+  animation: tl-play 120s linear infinite;
+}
+.tl-compact .tl-track, .tl-single .tl-track { animation-duration: 90s; }
+/* Pause while the mouse is over the timeline, while a card has focus, or after a tap on touch screens */
+.tl-wrap:hover .tl-track, .tl-wrap:focus-within .tl-track, .tl-wrap.is-paused .tl-track { animation-play-state: paused; }
+@keyframes tl-play {
+  0%   { transform: translateX(0); opacity: 0; }
+  2%   { transform: translateX(0); opacity: 1; }
+  6%   { transform: translateX(0); }
+  90%  { transform: translateX(var(--travel)); opacity: 1; }
+  98%  { transform: translateX(var(--travel)); opacity: 1; }
+  100% { transform: translateX(var(--travel)); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .tl-track { animation: none; } }
 
 .tl-year { position: relative; width: var(--w); height: 100%; flex: none; --line: 50%; --off: 52px; --nr: 15px; }
 .tl-compact .tl-year { --off: 28px; --nr: 10px; }
@@ -243,42 +257,51 @@ main { flex: 1; position: relative; display: flex; flex-direction: column; }
 .tl-item.up .tl-elbow   { bottom: calc(100% - var(--line) + var(--off) - 1px); }
 .tl-item.down .tl-elbow { top: calc(var(--line) + var(--off) - 1px); }
 
-/* Article card: picture, date, headline, source */
+/* Article card: the photo fills the card, the text sits on a dark fade at the bottom */
 .tl-article {
-  position: absolute; width: 230px; box-sizing: border-box; display: block; text-decoration: none; color: var(--text);
-  background: #fff; border: 1px solid var(--border); border-top: 5px solid var(--c); border-radius: 10px;
-  box-shadow: 0 0 0 0 transparent, var(--shadow-sm); padding: 10px 12px 10px;
+  position: absolute; width: 230px; height: 172px; box-sizing: border-box; display: block; overflow: hidden;
+  text-decoration: none; color: #fff; background: var(--zesa-navy);
+  border-top: 5px solid var(--c); border-radius: 10px; box-shadow: var(--shadow-sm);
   transition: transform .2s ease, box-shadow .2s ease;
 }
-.tl-article:hover, .tl-article:focus-visible { transform: translateY(-2px); box-shadow: var(--shadow-xl); }
+a.tl-article:hover, a.tl-article:focus-visible { transform: translateY(-3px); box-shadow: var(--shadow-xl); }
 .tl-item.up .tl-article   { bottom: calc(100% - var(--line) + var(--off)); }
 .tl-item.down .tl-article { top: calc(var(--line) + var(--off)); }
-.tl-compact .tl-article { width: 168px; padding: 7px 9px; border-top-width: 4px; border-radius: 8px; }
-.tl-single .tl-article { width: 150px; padding: 6px 8px; border-top-width: 4px; border-radius: 8px; }
+.tl-compact .tl-article { width: 168px; height: 118px; border-top-width: 4px; border-radius: 8px; }
+.tl-single .tl-article { width: 150px; height: 96px; border-top-width: 4px; border-radius: 8px; }
 
-.tl-head { display: flex; align-items: center; gap: var(--space-2-5, 10px); margin-bottom: var(--space-2); }
-.tl-pic {
-  flex: none; width: 52px; height: 52px; border-radius: 50%; overflow: hidden;
-  background: #fff; border: 3px solid var(--c); box-shadow: 0 0 0 1px rgba(0, 0, 127, .25);
-  display: grid; place-items: center;
+.tl-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+a.tl-article:hover .tl-photo { transform: scale(1.05); }
+.tl-body {
+  position: absolute; inset: auto 0 0 0; display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 28px 12px 10px; min-height: 70%;
+  background: linear-gradient(to top, rgba(0, 0, 40, .92) 0%, rgba(0, 0, 40, .72) 55%, rgba(0, 0, 40, 0) 100%);
 }
-.tl-pic img { width: 66%; height: 66%; object-fit: contain; }
-.tl-pic.photo img { width: 100%; height: 100%; object-fit: cover; }
-.tl-compact .tl-pic, .tl-single .tl-pic { width: 32px; height: 32px; border-width: 2px; }
-.tl-compact .tl-head, .tl-single .tl-head { gap: 6px; margin-bottom: 4px; }
+.tl-compact .tl-body { padding: 16px 8px 6px; }
+.tl-single .tl-body { padding: 12px 7px 5px; min-height: 80%; }
 
-.tl-date { display: flex; align-items: flex-end; gap: var(--space-1-5); color: var(--zesa-navy); }
-.tl-date .day { font-size: 40px; line-height: 34px; font-weight: 800; letter-spacing: -.03em; }
-.tl-date .my { display: flex; flex-direction: column; font-weight: 700; font-size: 11px; line-height: 13px; text-transform: uppercase; }
-.tl-title { color: var(--zesa-navy); font-weight: 700; }
-.tl-title-wrap { font-size: 13px; line-height: 18px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.tl-source { display: block; margin-top: var(--space-1); font-size: 11px; line-height: 16px; color: var(--text-muted); font-weight: 600; }
-.tl-article:hover .tl-title { text-decoration: underline; }
-.tl-compact .tl-date .day, .tl-single .tl-date .day { font-size: 24px; line-height: 22px; }
-.tl-compact .tl-date .my, .tl-single .tl-date .my { font-size: 9px; line-height: 11px; }
-.tl-compact .tl-title-wrap, .tl-single .tl-title-wrap { font-size: 11px; line-height: 15px; }
-.tl-compact .tl-source, .tl-single .tl-source { font-size: 10px; line-height: 14px; margin-top: 2px; }
+.tl-date { display: flex; align-items: flex-end; gap: var(--space-1-5); margin-bottom: 4px; }
+.tl-date .day { font-size: 30px; line-height: 26px; font-weight: 800; letter-spacing: -.03em; }
+.tl-date .my { display: flex; flex-direction: column; font-weight: 700; font-size: 10px; line-height: 12px; text-transform: uppercase; opacity: .9; }
+.tl-date .my-line { font-size: 11px; line-height: 14px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--c); }
+.tl-item.navy .tl-date .my-line { color: #fff; }
+.tl-title { font-weight: 700; text-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+.tl-title-wrap { font-size: 13px; line-height: 17px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.tl-article.theme .tl-title-wrap { font-size: 17px; line-height: 21px; }
+.tl-source { display: block; margin-top: 3px; font-size: 11px; line-height: 15px; font-weight: 600; opacity: .85;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-article.theme .tl-source { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+a.tl-article:hover .tl-title { text-decoration: underline; }
+
+.tl-compact .tl-date .day, .tl-single .tl-date .day { font-size: 20px; line-height: 18px; }
+.tl-compact .tl-date .my, .tl-single .tl-date .my { font-size: 8px; line-height: 9px; }
+.tl-compact .tl-date, .tl-single .tl-date { margin-bottom: 2px; }
+.tl-compact .tl-title-wrap, .tl-single .tl-title-wrap { font-size: 11px; line-height: 14px; }
+.tl-compact .tl-article.theme .tl-title-wrap, .tl-single .tl-article.theme .tl-title-wrap { font-size: 13px; line-height: 16px; }
+.tl-compact .tl-source, .tl-single .tl-source { font-size: 9px; line-height: 12px; margin-top: 1px; }
 .tl-single .tl-title-wrap { -webkit-line-clamp: 2; }
+.tl-single .tl-article.theme .tl-source { -webkit-line-clamp: 1; }
+
 
 /* ========================================================================
    Survey pages
