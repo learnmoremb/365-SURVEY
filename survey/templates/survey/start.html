@@ -1,0 +1,29 @@
+{% extends "survey/base.html" %}
+{% block title %}Before you start{% endblock %}
+{% block content %}
+<div class="centre-page survey-ground">
+  <form class="card" method="post" action="{% url 'survey:start' %}" id="start-form" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="device_id" id="device_id">
+    <h2>Before you start</h2>
+    <p class="muted body2">{{ SURVEY_INTRO }}</p>
+
+    <label class="field-label" for="email">Email address</label>
+    <input class="input" type="email" id="email" name="email" value="{{ email }}" autocomplete="email" inputmode="email" required aria-describedby="email-help">
+    <p class="help body2 muted" id="email-help" style="margin:4px 0 0">Used only to make sure each person answers once. It is not stored with your answers.</p>
+    {% if errors.email %}<p class="notice error" role="alert">{{ errors.email }}</p>{% endif %}
+
+    <label class="consent">
+      <input type="checkbox" name="consent" value="yes" required>
+      <span><strong>Consent:</strong> {{ SURVEY_CONSENT }}</span>
+    </label>
+    {% if errors.consent %}<p class="notice error" role="alert">{{ errors.consent }}</p>{% endif %}
+
+    <div class="section-nav">
+      <a class="btn btn-ghost" href="{% url 'survey:landing' %}">Back</a>
+      <button class="btn btn-primary" type="submit">Start survey</button>
+    </div>
+    <p class="body2 muted" style="margin:16px 0 0">Read how we handle your data: <a href="{% url 'survey:privacy' %}">Privacy and data use</a>.</p>
+  </form>
+</div>
+{% endblock %}

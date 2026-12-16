@@ -1,0 +1,10 @@
+<div class="linear">
+  <span class="end">{{ q.min_label }}</span>
+  <div class="points" style="--n:{{ q.points|length }}">
+    {% for p in q.points %}
+    <label class="point {{ p.cls }}"><input type="radio" name="{{ q.id }}" value="{{ p.v }}"{% if q.value == p.v %} checked{% endif %}><span>{{ p.v }}</span></label>
+    {% endfor %}
+  </div>
+  <span class="end">{{ q.max_label }}</span>
+  <div class="linear-ends" aria-hidden="true"><span>{{ q.min_label }}</span><span>{{ q.max_label }}</span></div>
+</div>

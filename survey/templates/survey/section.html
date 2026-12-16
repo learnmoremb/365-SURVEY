@@ -1,0 +1,58 @@
+{% extends "survey/base.html" %}
+{% block title %}{{ section.title }}{% endblock %}
+{% block content %}
+<div class="survey-ground">
+<div class="survey-wrap">
+
+  <ol class="stepper" aria-label="Survey progress">
+    {% for s in steps %}
+    <li class="step{% if s.current %} current{% elif s.done %} done{% endif %}"{% if s.current %} aria-current="step"{% endif %}>
+      <span class="dot">{% if s.done %}<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><span class="sr-only">Step {{ s.n }} done</span>{% else %}{{ s.n }}{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ol>
+
+  <form method="post" id="section-form" novalidate
+        data-save-url="{% url 'survey:save' section.letter %}"
+        data-items-before="{{ items_before }}" data-items-total="{{ items_total }}">
+    {% csrf_token %}
+
+    <header class="card section-head">
+      <h1>{{ section.title }}</h1>
+      {% if section.intro %}<p class="muted">{{ section.intro }}</p>{% endif %}
+      {% if show_scale %}
+      <ul class="scale-legend" aria-label="Standard scale">
+        {% for v, word, cls in scale %}<li class="{{ cls }}"><b>{% if v == "NA" %}N/A{% else %}{{ v }}{% endif %}</b> {{ word }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+      <div class="progress">
+        <div class="progress-bar" aria-hidden="true"><span id="progress-fill"></span></div>
+        <div class="progress-meta">
+          <span id="answered-count" aria-live="polite"></span>
+          <span id="survey-percent"></span>
+        </div>
+      </div>
+    </header>
+
+    {% if has_errors %}
+    <div class="notice error" role="alert">Some questions still need an answer. They are marked below.</div>
+    {% endif %}
+
+    {% for q in questions %}
+      {% include "survey/questions/_set.html" %}
+    {% endfor %}
+
+    <div class="section-nav">
+      {% if prev_letter %}
+        <a class="btn btn-ghost" href="{% url 'survey:section' prev_letter %}">Back</a>
+      {% else %}
+        <a class="btn btn-ghost" href="{% url 'survey:start' %}">Back</a>
+      {% endif %}
+      <span class="remaining" id="remaining" aria-live="polite"></span>
+      <button class="btn btn-primary" type="submit" id="next-btn"
+              data-label="{% if is_last %}Submit survey{% else %}Next{% endif %}">{% if is_last %}Submit survey{% else %}Next{% endif %}</button>
+    </div>
+  </form>
+</div>
+</div>
+{% endblock %}

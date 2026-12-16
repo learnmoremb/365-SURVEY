@@ -1,0 +1,25 @@
+{% if q.groups %}
+  {% for gtitle, opts in q.groups %}
+    <p class="group-title">{{ gtitle }}</p>
+    <div class="options">
+      {% for v, text in opts %}
+      <label class="opt"><input type="radio" name="{{ q.id }}" value="{{ v }}"{% if q.value == v %} checked{% endif %}{% if q.other == v %} data-other{% endif %}><span>{{ text }}</span></label>
+      {% endfor %}
+    </div>
+  {% endfor %}
+{% else %}
+  <div class="options{% if q.inline %} inline{% endif %}">
+    {% for v, text in q.options %}
+    <label class="opt{% if q.stop == v %} stop{% endif %}"><input type="radio" name="{{ q.id }}" value="{{ v }}"{% if q.value == v %} checked{% endif %}{% if q.other == v %} data-other{% endif %}><span>{{ text }}</span></label>
+    {% endfor %}
+  </div>
+{% endif %}
+{% if q.other %}
+<div class="other-field"{% if q.value != q.other %} hidden{% endif %}>
+  <label class="sr-only" for="{{ q.id }}_other">Please specify</label>
+  <input class="input" type="text" id="{{ q.id }}_other" name="{{ q.id }}_other" value="{{ q.other_value }}" maxlength="200" placeholder="Please specify">
+</div>
+{% endif %}
+{% if q.stop %}
+<p class="notice warn stop-note" hidden>This survey is for people aged 18 and over. Thank you for your interest; choosing “Close survey” will end it here.</p>
+{% endif %}

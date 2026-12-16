@@ -1,0 +1,310 @@
+{% extends "survey/base.html" %}
+{% load static %}
+{% block title %}Results dashboard{% endblock %}
+{% block body_class %}dash-page{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'survey/css/dashboard.css' %}?v={{ ASSET_VERSION }}">{% endblock %}
+
+{% block header %}
+<header class="site-header dash-header">
+  <a class="brand" href="{% url 'survey:dashboard' %}" style="flex-direction:row;align-items:center;gap:12px">
+    <img src="{% static 'survey/img/zesa-logo.png' %}" alt="ZESA">
+    <span style="display:flex;flex-direction:column">
+      <strong>Results dashboard</strong>
+      <span>{{ SURVEY_TITLE }}</span>
+    </span>
+  </a>
+  <nav class="dash-nav" aria-label="Dashboard">
+    <a href="{% url 'admin:index' %}">Admin</a>
+    <a href="{% url 'survey:landing' %}">Survey</a>
+  </nav>
+</header>
+{% endblock %}
+
+{% block content %}
+{% with h=r.headline q=r.quality %}
+<div class="dash">
+
+  <form class="dash-filters" method="get" aria-label="Filters">
+    <label>Data
+      <select name="data">
+        <option value="">Live responses</option>
+        <option value="sample" {% if f.sample %}selected{% endif %}>Sample data</option>
+      </select>
+    </label>
+    <label>Respondent type
+      <select name="segment">
+        <option value="">All</option>
+        {% for k, label in segment_choices %}<option value="{{ k }}" {% if f.segment == k %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Region
+      <select name="region">
+        <option value="">All regions</option>
+        {% for region in region_choices %}<option {% if f.region == region %}selected{% endif %}>{{ region }}</option>{% endfor %}
+      </select>
+    </label>
+    <button class="btn btn-primary btn-sm" type="submit">Apply</button>
+    <a class="btn btn-ghost btn-sm" href="{% url 'survey:dashboard_export' %}{% if export_query %}?{{ export_query }}{% endif %}">Download CSV</a>
+    <span class="dash-stamp">{{ r.n }} response{{ r.n|pluralize }} · updated {{ generated|date:"j M Y, H:i" }}</span>
+  </form>
+
+  {% if f.sample %}
+  <p class="dash-notice" role="status"><strong>Sample data.</strong> These charts use generated responses so the layout can be reviewed. They are not real results. Choose “Live responses” to see the survey data.</p>
+  {% elif not r.n %}
+  <p class="dash-notice" role="status"><strong>No responses yet.</strong> The charts fill in as responses arrive. To preview them, choose “Sample data”.</p>
+  {% endif %}
+
+  <!-- 1. Headline ------------------------------------------------------- -->
+  <section class="dash-section" aria-labelledby="h-headline">
+    <h2 id="h-headline">2026 Stakeholder Satisfaction Index</h2>
+    <div class="kpi-row">
+      <div class="card kpi kpi-hero">
+        <span class="kpi-ring" data-ring data-cls="primary" data-value="{{ h.ssi|default_if_none:'' }}"></span>
+        <span class="kpi-label">Overall SSI</span>
+        <span class="kpi-value">{% if h.ssi is not None %}{{ h.ssi }}{% else %}–{% endif %}<small>/100</small></span>
+        <span class="kpi-band"><i class="dot {{ h.ssi_band.cls }}"></i>{{ h.ssi_band.label }}</span>
+        <span class="kpi-note">Customers {{ h.weights.customers|floatformat:0 }}% · other stakeholders {{ h.weights.stakeholders|floatformat:0 }}%</span>
+      </div>
+      <div class="card kpi">
+        <span class="kpi-ring" data-ring data-cls="primary" data-value="{{ h.customer_index|default_if_none:'' }}"></span>
+        <span class="kpi-label">Customer Satisfaction Index</span>
+        <span class="kpi-value">{% if h.customer_index is not None %}{{ h.customer_index }}{% else %}–{% endif %}</span>
+        <span class="kpi-band"><i class="dot {{ h.customer_band.cls }}"></i>{{ h.customer_band.label }}</span>
+        <span class="kpi-note">{{ h.n_customers }} customers</span>
+      </div>
+      <div class="card kpi">
+        <span class="kpi-ring" data-ring data-cls="primary" data-value="{{ h.stakeholder_index|default_if_none:'' }}"></span>
+        <span class="kpi-label">Stakeholder Relationship Index</span>
+        <span class="kpi-value">{% if h.stakeholder_index is not None %}{{ h.stakeholder_index }}{% else %}–{% endif %}</span>
+        <span class="kpi-band"><i class="dot {{ h.stakeholder_band.cls }}"></i>{{ h.stakeholder_band.label }}</span>
+        <span class="kpi-note">{{ h.n_stakeholders }} stakeholders</span>
+      </div>
+      <div class="card kpi">
+        <span class="kpi-ring" data-ring data-cls="primary" data-value="{{ h.pct_satisfied|default_if_none:'' }}"></span>
+        <span class="kpi-label">Satisfied overall (B9.1)</span>
+        <span class="kpi-value">{% if h.pct_satisfied is not None %}{{ h.pct_satisfied|floatformat:0 }}<small>%</small>{% else %}–{% endif %}</span>
+        <span class="kpi-note">Rated 4 or 5, of {{ h.pct_satisfied_n }}</span>
+      </div>
+      <div class="card kpi">
+        <span class="kpi-label">Net Promoter Score</span>
+        <span class="kpi-value">{% if h.nps_customers %}{% if h.nps_customers.score > 0 %}+{% endif %}{{ h.nps_customers.score }}{% else %}–{% endif %}</span>
+        {% if h.nps_customers %}<span class="kpi-split" aria-hidden="true">{% for p in h.nps_customers.parts %}<i class="{{ p.cls }}" style="flex:{{ p.value }}"></i>{% endfor %}</span>{% endif %}
+        <span class="kpi-note">Customers (B9.4){% if h.nps_stakeholders %} · stakeholders (D11) {% if h.nps_stakeholders.score > 0 %}+{% endif %}{{ h.nps_stakeholders.score }}{% endif %}</span>
+      </div>
+    </div>
+    <ul class="band-key" aria-label="What the score means">
+      {% for b in r.bands %}<li><i class="dot {{ b.cls }}"></i>{{ b.range }} {{ b.label }}</li>{% endfor %}
+    </ul>
+  </section>
+
+  <!-- 2. Responses ------------------------------------------------------ -->
+  <section class="dash-section" aria-labelledby="h-responses">
+    <h2 id="h-responses">Responses</h2>
+    <div class="dash-grid g-2-1">
+      <figure class="card chart-card">
+        <figcaption><strong>Responses received</strong><span>Running total by day</span></figcaption>
+        <div class="chart" data-chart="timeline"></div>
+      </figure>
+      <figure class="card chart-card">
+        <figcaption><strong>Respondent type</strong><span>Share of responses</span></figcaption>
+        <div class="chart" data-chart="segments"></div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 3. Customer index -------------------------------------------------- -->
+  <section class="dash-section" aria-labelledby="h-customers">
+    <h2 id="h-customers">Customer service standards</h2>
+    <div class="dash-grid g-1-1">
+      <figure class="card chart-card">
+        <figcaption><strong>Score by dimension</strong><span>0–100, with each dimension's weight in the index</span></figcaption>
+        <div class="chart" data-chart="dimensions"></div>
+      </figure>
+      <figure class="card chart-card">
+        <figcaption><strong>Domestic and business customers compared</strong><span>Score by dimension, 0–100</span></figcaption>
+        <div class="chart" data-chart="compare"></div>
+      </figure>
+      <figure class="card chart-card">
+        <figcaption><strong>Ratings by dimension</strong><span>Share of each rating, N/A left out</span></figcaption>
+        <div class="chart" data-chart="dimension-dist"></div>
+      </figure>
+      <figure class="card chart-card">
+        <figcaption><strong>Customer Satisfaction Index by class</strong><span>0–100, by A4 answer</span></figcaption>
+        <div class="chart" data-chart="classes"></div>
+      </figure>
+      <figure class="card chart-card span-all">
+        <figcaption><strong>Overall</strong><span>Share of each answer</span></figcaption>
+        <div class="tri">
+          <div><p class="sub-title">Overall satisfaction (B9.1)</p><div class="chart" data-chart="b91"></div></div>
+          <div><p class="sub-title">Meets expectations (B9.2)</p><div class="chart" data-chart="b92"></div></div>
+          <div><p class="sub-title">Compared with last year (B9.3)</p><div class="chart" data-chart="b93"></div></div>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 4. Where ---------------------------------------------------------- -->
+  <section class="dash-section" aria-labelledby="h-where">
+    <h2 id="h-where">By location</h2>
+    <div class="dash-grid g-2-1">
+      <figure class="card chart-card">
+        <figcaption><strong>Customer Satisfaction Index by depot</strong><span>Circle size shows responses; faded circles have fewer than {{ q.min_sample }}</span></figcaption>
+        <div class="chart chart-map" data-chart="map"></div>
+      </figure>
+      <figure class="card chart-card">
+        <figcaption><strong>By region</strong><span>Customer Satisfaction Index, 0–100</span></figcaption>
+        <div class="chart" data-chart="regions"></div>
+      </figure>
+    </div>
+    <details class="card depot-table">
+      <summary>All depots ({{ r.depots|length }}){% if r.written_depots %} · {{ r.written_depots }} response{{ r.written_depots|pluralize }} named a depot not on the list{% endif %}</summary>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Region</th><th>Depot</th><th class="num">Responses</th><th class="num">Customer index</th><th class="num">% satisfied</th><th class="num">Stakeholder index</th><th>Meaning</th></tr></thead>
+          <tbody>
+          {% for d in r.depots %}
+            <tr{% if d.small %} class="small"{% endif %}>
+              <td>{{ d.region }}</td><td>{{ d.name }}</td>
+              <td class="num">{{ d.n }}{% if d.small %} <span class="muted">(under {{ q.min_sample }})</span>{% endif %}</td>
+              <td class="num">{{ d.value|default_if_none:"–" }}</td>
+              <td class="num">{% if d.pct_satisfied is not None %}{{ d.pct_satisfied|floatformat:0 }}%{% else %}–{% endif %}</td>
+              <td class="num">{{ d.sri|default_if_none:"–" }}</td>
+              <td><i class="dot {{ d.band.cls }}"></i>{{ d.band.label }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <!-- 5. Loyalty ---------------------------------------------------------- -->
+  <section class="dash-section" aria-labelledby="h-nps">
+    <h2 id="h-nps">Net Promoter Score</h2>
+    <figure class="card chart-card">
+      <figcaption><strong>Would recommend ZESA</strong><span>NPS = % promoters (9–10) minus % detractors (0–6)</span></figcaption>
+      <div class="chart" data-chart="nps"></div>
+    </figure>
+  </section>
+
+  <!-- 6. Business customers ------------------------------------------------ -->
+  <section class="dash-section" aria-labelledby="h-business">
+    <h2 id="h-business">Business customers <span class="h-note">Part C · {{ r.business.n }} responses · reported separately, not part of the index</span></h2>
+    <div class="dash-grid g-3">
+      <figure class="card chart-card">
+        <figcaption><strong>Your operations</strong><span>0–100 per item</span></figcaption>
+        <div class="chart" data-chart="c-items"></div>
+      </figure>
+      <figure class="card chart-card">
+        <figcaption><strong>Cost of an hour without power (C6)</strong><span>Responses</span></figcaption>
+        <div class="chart" data-chart="c6"></div>
+      </figure>
+      <figure class="card chart-card">
+        <figcaption><strong>How interruptions were handled (C7)</strong><span>Share of business customers</span></figcaption>
+        <div class="chart" data-chart="c7"></div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 7. Stakeholders ---------------------------------------------------- -->
+  <section class="dash-section" aria-labelledby="h-stake">
+    <h2 id="h-stake">Other stakeholders <span class="h-note">Part D · {{ r.stakeholders.n }} responses</span></h2>
+    <div class="dash-grid g-2-1">
+      <figure class="card chart-card">
+        <figcaption><strong>Working with ZESA</strong><span>0–100 per item; the Stakeholder Relationship Index is their average</span></figcaption>
+        <div class="chart" data-chart="d-items"></div>
+      </figure>
+      <figure class="card chart-card">
+        <figcaption><strong>Who responded</strong><span>Responses by stakeholder type</span></figcaption>
+        <div class="chart" data-chart="d-types"></div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 8. Views --------------------------------------------------------- -->
+  <section class="dash-section" aria-labelledby="h-views">
+    <h2 id="h-views">Priorities and awareness</h2>
+    <div class="dash-grid g-1-1">
+      <figure class="card chart-card">
+        <figcaption><strong>Top priorities for 2027 (E3)</strong><span>% of respondents who chose each, in their top three</span></figcaption>
+        <div class="chart" data-chart="e3"></div>
+      </figure>
+      <figure class="card chart-card">
+        <figcaption><strong>Preferred channels for updates (E6)</strong><span>% of respondents, more than one allowed</span></figcaption>
+        <div class="chart" data-chart="e6"></div>
+      </figure>
+      <figure class="card chart-card">
+        <figcaption><strong>Knows load shedding from a fault (E4)</strong><span>Share of respondents</span></figcaption>
+        <div class="chart" data-chart="e4"></div>
+      </figure>
+      <figure class="card chart-card">
+        <figcaption><strong>Sudden outage after a storm, no notice (E5)</strong><span>% of respondents; the correct answer is “A fault”</span></figcaption>
+        <div class="chart" data-chart="e5"></div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 9. Profile -------------------------------------------------------- -->
+  <section class="dash-section" aria-labelledby="h-profile">
+    <h2 id="h-profile">Who took part</h2>
+    <div class="dash-grid g-1-1">
+      <figure class="card chart-card">
+        <figcaption><strong>Age group (A1)</strong><span>Responses</span></figcaption>
+        <div class="chart" data-chart="age"></div>
+      </figure>
+      <figure class="card chart-card">
+        <figcaption><strong>Which best describes you (A4)</strong><span>Responses</span></figcaption>
+        <div class="chart" data-chart="types"></div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 10. Fieldwork quality ------------------------------------------------ -->
+  <section class="dash-section" aria-labelledby="h-quality">
+    <h2 id="h-quality">Fieldwork quality</h2>
+    <div class="dash-grid g-2-1">
+      <figure class="card chart-card">
+        <figcaption><strong>Sample size by respondent type</strong><span>Target: at least {{ q.min_sample }} per type and about {{ q.domestic_target }} domestic</span></figcaption>
+        <div class="chart" data-chart="sample"></div>
+      </figure>
+      <div class="card stat-list">
+        <dl>
+          <div><dt>Depots under {{ q.min_sample }} responses</dt><dd>{{ q.depots_below }} of {{ q.depots_total }}</dd></div>
+          <div><dt>Median time to complete</dt><dd>{% if q.median_minutes is not None %}{{ q.median_minutes }} min{% else %}–{% endif %}</dd></div>
+          <div><dt>Finished in under {{ q.rushed_limit_minutes|floatformat:"-1" }} min</dt><dd>{{ q.rushed }}</dd></div>
+          <div><dt>Second or later response from a device</dt><dd>{{ q.shared_device }}</dd></div>
+          <div><dt>Blocked repeat attempts</dt><dd>{{ q.duplicate_attempts }}</dd></div>
+          <div><dt>Asked to be contacted (E7)</dt><dd>{{ q.contact_requests }}</dd></div>
+        </dl>
+        {% if not f.sample %}<p class="body2 muted">Review rushed and repeated responses in <a href="{% url 'admin:survey_response_changelist' %}">Admin › Responses</a>.</p>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  {% if comments_keep or comments_improve %}
+  <section class="dash-section" aria-labelledby="h-comments">
+    <h2 id="h-comments">Latest comments</h2>
+    <div class="dash-grid g-1-1">
+      <div class="card comments">
+        <h3>Keep doing (E1)</h3>
+        <ul>{% for c in comments_keep %}<li><p>{{ c.text }}</p><span class="muted">{{ c.segment }} · {{ c.date|date:"j M" }}</span></li>{% endfor %}</ul>
+      </div>
+      <div class="card comments">
+        <h3>Improve in 2027 (E2)</h3>
+        <ul>{% for c in comments_improve %}<li><p>{{ c.text }}</p><span class="muted">{{ c.segment }} · {{ c.date|date:"j M" }}</span></li>{% endfor %}</ul>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <p class="dash-method body2 muted">
+    Scoring follows the questionnaire's index method: each rating becomes (rating − 1) ÷ 4 × 100, N/A is left out, a dimension counts when at least half its items are rated, and a missing dimension's weight is spread across the others.
+    {% if not h.class_weights_set %}Customer classes are not yet weighted by customer base or revenue, so every customer counts equally.{% endif %}
+    Depot locations on the map are approximate.
+  </p>
+</div>
+{% endwith %}
+{{ chart_data|json_script:"dash-data" }}
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'survey/js/dashboard.js' %}?v={{ ASSET_VERSION }}" defer></script>{% endblock %}

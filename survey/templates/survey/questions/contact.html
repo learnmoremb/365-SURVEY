@@ -1,0 +1,13 @@
+<div class="options inline">
+  {% for v, text in q.options %}
+  <label class="opt"><input type="radio" name="{{ q.id }}" value="{{ v }}"{% if q.value == v %} checked{% endif %}><span>{{ text }}</span></label>
+  {% endfor %}
+</div>
+<div class="reveal" data-reveal-for="yes"{% if q.value != "yes" %} hidden{% endif %}>
+  <p class="help">{{ q.help }} These details are kept apart from your answers.</p>
+  <div class="field-row">
+    <div><label class="field-label" for="E7_name">Name</label><input class="input" id="E7_name" name="E7_name" value="{{ q.contact.name }}" maxlength="120" autocomplete="name"></div>
+    <div><label class="field-label" for="E7_phone">Phone</label><input class="input" id="E7_phone" name="E7_phone" type="tel" value="{{ q.contact.phone }}" maxlength="40" autocomplete="tel" inputmode="tel"></div>
+    <div><label class="field-label" for="E7_email">Email</label><input class="input" id="E7_email" name="E7_email" type="email" value="{{ q.contact.email }}" maxlength="254" autocomplete="email"></div>
+  </div>
+</div>

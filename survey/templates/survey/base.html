@@ -1,0 +1,34 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ SURVEY_TITLE }}{% endblock %} · ZESA</title>
+  <link rel="icon" href="{% static 'survey/img/favicon.png' %}">
+  <link rel="preload" href="{% static 'survey/fonts/montserrat-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'survey/css/survey.css' %}?v={{ ASSET_VERSION }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <div class="crest-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  {% block header %}
+  <header class="site-header">
+    <a class="brand" href="{% url 'survey:landing' %}" style="flex-direction:row;align-items:center;gap:12px">
+      <img src="{% static 'survey/img/zesa-logo.png' %}" alt="ZESA">
+      <span style="display:flex;flex-direction:column">
+        <strong>ZESA</strong>
+        <span>{{ SURVEY_TITLE }}</span>
+      </span>
+    </a>
+  </header>
+  {% endblock %}
+  <main>{% block content %}{% endblock %}</main>
+  {% block footer %}
+  <footer class="site-footer">
+    <span>ZESA · {{ SURVEY_TITLE }} · The survey closes on {{ SURVEY_CLOSES|date:"j F Y" }}.</span>
+    <a href="{% url 'survey:privacy' %}">Privacy and data use</a>
+  </footer>
+  {% endblock %}
+  {% block scripts %}<script src="{% static 'survey/js/survey.js' %}?v={{ ASSET_VERSION }}" defer></script>{% endblock %}
+</body>
+</html>

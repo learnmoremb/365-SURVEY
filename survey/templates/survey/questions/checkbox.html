@@ -1,0 +1,11 @@
+<div class="options cols">
+  {% for v, text in q.options %}
+  <label class="opt"><input type="checkbox" name="{{ q.id }}" value="{{ v }}"{% if v in q.value %} checked{% endif %}{% if q.other == v %} data-other{% endif %}><span>{{ text }}</span></label>
+  {% endfor %}
+</div>
+{% if q.other %}
+<div class="other-field"{% if q.other not in q.value %} hidden{% endif %}>
+  <label class="sr-only" for="{{ q.id }}_other">Other</label>
+  <input class="input" type="text" id="{{ q.id }}_other" name="{{ q.id }}_other" value="{{ q.other_value }}" maxlength="200" placeholder="Please specify">
+</div>
+{% endif %}

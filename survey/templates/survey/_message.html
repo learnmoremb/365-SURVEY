@@ -1,0 +1,9 @@
+{% extends "survey/base.html" %}
+{% block content %}
+<div class="centre-page survey-ground">
+  <div class="card" style="text-align:center">
+    {% block message %}{% endblock %}
+    <p style="margin:24px 0 0"><a class="btn btn-ghost" href="{% url 'survey:landing' %}">Return to the start page</a></p>
+  </div>
+</div>
+{% endblock %}

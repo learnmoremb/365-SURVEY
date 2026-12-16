@@ -1,0 +1,27 @@
+{# One question set: heading and help sit outside the card; the card collapses once answered. #}
+<section class="qset{% if q.error %} has-error{% endif %}" id="set-{{ q.id }}" data-qid="{{ q.id }}"
+         data-type="{% if q.type == 'paragraph' or q.type == 'dropdown' or q.type == 'short' %}text{% elif q.type == 'linear' or q.type == 'contact' %}radio{% else %}{{ q.type }}{% endif %}"
+         {% if q.stop %}data-stop="{{ q.stop }}"{% endif %}{% if q.min %} data-min="{{ q.min }}"{% endif %}{% if q.max %} data-max="{{ q.max }}"{% endif %}
+         data-items="{% if q.type == 'grid' %}{{ q.rows|length }}{% else %}1{% endif %}">
+  <div class="qset-head">
+    <h2 class="qset-title" id="{{ q.id }}-title"><span class="qn">{{ q.n }}</span><span class="qt">{{ q.label }}<span class="req" aria-hidden="true">*</span></span></h2>
+    <span class="qset-status" aria-live="polite"></span>
+  </div>
+  {% if q.type == "checkbox" %}
+    <p class="qset-help limit-note"><strong>{{ q.hint }}</strong>{% if q.max %} <span class="count">0 of {{ q.max }} selected</span>{% endif %}</p>
+  {% elif q.type == "linear" %}
+    <p class="qset-help">{{ q.min }} = {{ q.min_label }}, {{ q.max }} = {{ q.max_label }}</p>
+  {% elif q.help and q.type != "contact" %}
+    <p class="qset-help">{{ q.help }}</p>
+  {% endif %}
+  <div class="card q-card">
+    <button type="button" class="q-summary" hidden aria-label="Change your answer to: {{ q.label }}">
+      <span class="q-summary-text"></span>
+      <span class="q-change">Change</span>
+    </button>
+    <div class="q-body" role="group" aria-labelledby="{{ q.id }}-title">
+      {% include "survey/questions/"|add:q.type|add:".html" %}
+    </div>
+  </div>
+  <p class="q-error" role="alert"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-2h2v2Zm0-4h-2V7h2v6Z"/></svg><span>{{ q.error|default:"This question needs an answer." }}</span></p>
+</section>

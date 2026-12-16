@@ -1,0 +1,10 @@
+{% extends "survey/_message.html" %}
+{% block title %}Already taken part{% endblock %}
+{% block message %}
+<h1 style="color:var(--primary)">You have already taken part.</h1>
+{% if reason == "device" %}
+<p class="muted">The most responses allowed from this device have already been received. If you have not taken part yet, please use another device.</p>
+{% else %}
+<p class="muted">We have already received a response for this email address. We use one response per person. Thank you for your time.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "survey/base.html" %}
+{% load static survey_tags %}
+{% block body_class %}landing-page{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="landing">
+  <header class="landing-head">
+    <img class="landing-logo" src="{% static 'survey/img/zesa-logo.png' %}" alt="ZESA">
+    <h1>{{ SURVEY_TITLE }}</h1>
+    <p class="landing-kicker">Our journey this year</p>
+  </header>
+
+  <section class="landing-stage" aria-label="Our journey this year: ZESA in the news, 1 January to 31 December {{ tl.year }}">
+    <div class="tl-wrap">
+      {% with mode="wide" width=tl.width.wide %}{% include "survey/_timeline.html" %}{% endwith %}
+      {% with mode="compact" width=tl.width.compact %}{% include "survey/_timeline.html" %}{% endwith %}
+      {% with mode="single" width=tl.width.single %}{% include "survey/_timeline.html" %}{% endwith %}
+    </div>
+  </section>
+
+  <footer class="landing-foot">
+    {% if closed %}
+      <p class="notice warn" style="margin:0">The survey closed on {{ SURVEY_CLOSES|date:"j F Y" }}.</p>
+    {% else %}
+      <a class="btn btn-primary" href="{% url 'survey:start' %}">Start survey</a>
+    {% endif %}
+    <a class="inline-privacy" href="{% url 'survey:privacy' %}">Privacy and data use</a>
+  </footer>
+</div>
+{% endblock %}

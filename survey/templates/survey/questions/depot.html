@@ -1,0 +1,14 @@
+<label class="sr-only" for="{{ q.id }}">{{ q.label }}</label>
+<select class="select" id="{{ q.id }}" name="{{ q.id }}">
+  <option value="">Choose a depot or service centre</option>
+  {% for region, depots in q.depots %}
+  <optgroup label="{{ region }}">
+    {% for d in depots %}<option value="{{ d }}"{% if q.value == d %} selected{% endif %}>{{ d }}</option>{% endfor %}
+  </optgroup>
+  {% endfor %}
+  <option value="__other__"{% if q.written %} selected{% endif %}>Not listed – I'll type it in</option>
+</select>
+<div class="other-field"{% if not q.written %} hidden{% endif %}>
+  <label class="sr-only" for="{{ q.id }}_other">Depot or service centre</label>
+  <input class="input" type="text" id="{{ q.id }}_other" name="{{ q.id }}_other" value="{% if q.written %}{{ q.value }}{% endif %}" maxlength="120" placeholder="Type your depot or service centre">
+</div>

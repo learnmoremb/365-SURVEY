@@ -1,0 +1,6 @@
+{% extends "survey/_message.html" %}
+{% block title %}Survey closed{% endblock %}
+{% block message %}
+<h1 style="color:var(--primary)">The survey has closed.</h1>
+<p class="muted">The survey closed on {{ SURVEY_CLOSES|date:"j F Y" }}. Thank you for your time.</p>
+{% endblock %}
