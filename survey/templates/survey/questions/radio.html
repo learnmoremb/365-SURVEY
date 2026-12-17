@@ -1,4 +1,4 @@
-{% if q.groups %}
+{% load survey_tags %}{% if q.groups %}
   {% for gtitle, opts in q.groups %}
     <p class="group-title">{{ gtitle }}</p>
     <div class="options">
@@ -16,10 +16,10 @@
 {% endif %}
 {% if q.other %}
 <div class="other-field"{% if q.value != q.other %} hidden{% endif %}>
-  <label class="sr-only" for="{{ q.id }}_other">Please specify</label>
-  <input class="input" type="text" id="{{ q.id }}_other" name="{{ q.id }}_other" value="{{ q.other_value }}" maxlength="200" placeholder="Please specify">
+  <label class="sr-only" for="{{ q.id }}_other">{% t "Please specify" %}</label>
+  <input class="input" type="text" id="{{ q.id }}_other" name="{{ q.id }}_other" value="{{ q.other_value }}" maxlength="200" placeholder="{% t "Please specify" %}">
 </div>
 {% endif %}
 {% if q.stop %}
-<p class="notice warn stop-note" hidden>This survey is for people aged 18 and over. Thank you for your interest; choosing “Close survey” will end it here.</p>
+<p class="notice warn stop-note" hidden>{% t "This survey is for people aged 18 and over. Thank you for your interest; choosing “Close survey” will end it here." %}</p>
 {% endif %}

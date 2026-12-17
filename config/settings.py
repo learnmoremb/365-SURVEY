@@ -107,9 +107,12 @@ SESSION_COOKIE_AGE = 60 * 60 * 24 * 3
 SESSION_SAVE_EVERY_REQUEST = True
 
 if not DEBUG:
+    # Serves the collected static files; runserver does this itself in DEBUG.
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
+    # Set DJANGO_SECURE_COOKIES=false only to test over plain http.
+    SESSION_COOKIE_SECURE = env_bool("DJANGO_SECURE_COOKIES", True)
+    CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
     SECURE_CONTENT_TYPE_NOSNIFF = True
 
 # ---------------------------------------------------------------------------
@@ -124,4 +127,4 @@ SURVEY_MAX_RESPONSES_PER_DEVICE = int(env("SURVEY_MAX_RESPONSES_PER_DEVICE", "3"
 SURVEY_EMAIL_PEPPER = env("SURVEY_EMAIL_PEPPER", SECRET_KEY)
 
 # Appended to CSS/JS links (?v=) so browsers fetch new files after a deploy.
-ASSET_VERSION = env("ASSET_VERSION", "9")
+ASSET_VERSION = env("ASSET_VERSION", "11")

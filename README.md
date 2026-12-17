@@ -11,11 +11,26 @@ python manage.py runserver
 
 Then open http://localhost:8000. To see responses, create an admin user with `python manage.py createsuperuser` and go to `/admin/`.
 
+## Run with Docker
+
+```
+cp .env.example .env      # then fill in the three secrets
+docker compose up -d --build
+docker compose exec web python manage.py createsuperuser
+```
+
+Then open http://localhost:8000. This runs gunicorn with PostgreSQL; migrations run on every start. To test over plain http, set `DJANGO_SECURE_COOKIES=false` in `.env`. On a server, put nginx with HTTPS in front and have it pass `Host` and set `X-Forwarded-Proto`.
+
+Responses live in the `pgdata` volume. `docker compose down` keeps them; `docker compose down -v` **deletes them**.
+
 ## Where things are
 
 | File | What it holds |
 |---|---|
 | `survey/questions.py` | The whole questionnaire, word for word from the 2026 document, plus the routing rules |
+| `survey/shona.py`, `survey/ndebele.py` | The Shona and isiNdebele wording, keyed by the English text. Correct a translation here |
+| `survey/templates/survey/_privacy_sn.html`, `_privacy_nd.html` | The privacy page in Shona and isiNdebele |
+| `survey/language.py` | The language choice (cookie `zesa_lang`) and translation helpers |
 | `survey/headlines.py` | The verified positive headlines on the landing-page timeline (2026 only) |
 | `survey/timeline.py` | Positions on the 1 Jan – 31 Dec axis for the wide, compact and single-lane layouts |
 | `survey/validation.py` | Server-side checks that each part is filled before moving on |
@@ -73,6 +88,10 @@ Respondents see only three numbered steps: 1 (About you), 2 (their main question
 
 If someone picks "Under 18" for A1, the survey thanks them and ends.
 
+## Languages
+
+Respondents choose English, ChiShona or isiNdebele with the switch at the top of every survey page. To add a language, copy `ndebele.py`, add it to `TABLES` and `LANGUAGES` in `survey/language.py`, and add its privacy page. Changing language part-way keeps their answers. Answers are stored as the same codes in both languages, so results combine; typed answers stay in the language they were written in. News headlines on the landing page and the staff dashboard are English only.
+
 ## One response per person
 
 - **Email:** required at the start. Only a keyed SHA-256 hash is stored, in `Participant`, and never alongside the answers. Each email can submit once.
@@ -88,6 +107,7 @@ If someone picks "Under 18" for A1, the survey thanks them and ends.
 | `DJANGO_DEBUG` | Set to `false` in production |
 | `DJANGO_ALLOWED_HOSTS` | Comma-separated host names |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | For example `https://survey.zesa.co.zw` |
+| `DJANGO_SECURE_COOKIES` | Default `true` in production. `false` only to test over plain http |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_PORT` | Use PostgreSQL. SQLite is used when these are unset. |
 | `SURVEY_EMAIL_PEPPER` | Secret for the email hash. Keep it the same for the whole month. |
 | `SURVEY_CLOSES` | Closing date, default `2027-01-31` |

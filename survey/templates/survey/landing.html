@@ -6,12 +6,13 @@
 {% block content %}
 <div class="landing">
   <header class="landing-head">
+    {% include "survey/_language.html" %}
     <img class="landing-logo" src="{% static 'survey/img/zesa-logo.png' %}" alt="ZESA">
     <h1>{{ SURVEY_TITLE }}</h1>
-    <p class="landing-kicker">Our journey this year</p>
+    <p class="landing-kicker">{% t "Our journey this year" %}</p>
   </header>
 
-  <section class="landing-stage" aria-label="Our journey this year: ZESA in the news, 1 January to 31 December {{ tl.year }}">
+  <section class="landing-stage" aria-label="{% t "Our journey this year" %} {{ tl.year }}">
     <div class="tl-wrap">
       {% with mode="wide" width=tl.width.wide %}{% include "survey/_timeline.html" %}{% endwith %}
       {% with mode="compact" width=tl.width.compact %}{% include "survey/_timeline.html" %}{% endwith %}
@@ -21,11 +22,11 @@
 
   <footer class="landing-foot">
     {% if closed %}
-      <p class="notice warn" style="margin:0">The survey closed on {{ SURVEY_CLOSES|date:"j F Y" }}.</p>
+      <p class="notice warn" style="margin:0">{% t "The survey closed on" %} {{ SURVEY_CLOSES }}.</p>
     {% else %}
-      <a class="btn btn-primary" href="{% url 'survey:start' %}">Start survey</a>
+      <a class="btn btn-primary" href="{% url 'survey:start' %}">{% t "Start survey" %}</a>
     {% endif %}
-    <a class="inline-privacy" href="{% url 'survey:privacy' %}">Privacy and data use</a>
+    <a class="inline-privacy" href="{% url 'survey:privacy' %}">{% t "Privacy and data use" %}</a>
   </footer>
 </div>
 {% endblock %}

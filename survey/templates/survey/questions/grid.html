@@ -1,4 +1,4 @@
-<div class="grid">
+{% load survey_tags %}<div class="grid">
   <div class="grid-head" aria-hidden="true">
     <span></span>
     {% for v, word, cls in q.scale %}<span class="{{ cls }}"><b>{% if v == "NA" %}N/A{% else %}{{ v }}{% endif %}</b>{% if v != "NA" %}{{ word }}{% endif %}</span>{% endfor %}
@@ -12,7 +12,7 @@
         <input type="radio" name="{{ row.name }}" value="{{ v }}"{% if row.value == v %} checked{% endif %} aria-label="{{ word }}">
         <span class="mark" aria-hidden="true"></span>
         <span class="num" aria-hidden="true">{% if v == "NA" %}N/A{% else %}{{ v }}{% endif %}</span>
-        <span class="word" aria-hidden="true">{% if v == "NA" %}None{% else %}{{ word }}{% endif %}</span>
+        <span class="word" aria-hidden="true">{% if v == "NA" %}{% t "None" %}{% else %}{{ word }}{% endif %}</span>
       </label>
       {% endfor %}
     </div>
@@ -20,5 +20,5 @@
   {% endfor %}
 </div>
 {% if q.na_all %}
-<p class="grid-tools"><button type="button" class="btn-link" data-na-all>I did not apply in the last 12 months – mark all N/A</button></p>
+<p class="grid-tools"><button type="button" class="btn-link" data-na-all>{% t "I did not apply in the last 12 months – mark all N/A" %}</button></p>
 {% endif %}

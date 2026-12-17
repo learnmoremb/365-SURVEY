@@ -1,2 +1,2 @@
-<label class="sr-only" for="{{ q.id }}">{{ q.label }}</label>
-<input class="input" type="text" id="{{ q.id }}" name="{{ q.id }}" value="{{ q.value }}" maxlength="200" placeholder="Your answer">
+{% load survey_tags %}<label class="sr-only" for="{{ q.id }}">{{ q.label }}</label>
+<input class="input" type="text" id="{{ q.id }}" name="{{ q.id }}" value="{{ q.value }}" maxlength="200" placeholder="{% t "Your answer" %}">

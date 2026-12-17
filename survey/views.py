@@ -11,10 +11,13 @@ from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_POST
 
 from . import questions as Q
 from . import timeline
+from .language import (LANGUAGE_COOKIE, LANGUAGES, language_of, translate,
+                       translate_question)
 from .models import ContactRequest, DuplicateAttempt, Participant, Response
 from .validation import read_section
 
@@ -77,24 +80,28 @@ def score_class(value, lo, hi):
     return f"s{1 + round((value - lo) / (hi - lo) * 4)}"
 
 
-def build_questions(section, values, errors):
+def rating_scale(lang):
+    return [(v, translate(word, lang), f"s{v}" if v != "NA" else "sna") for v, word in Q.SCALE]
+
+
+def build_questions(section, values, errors, lang):
     """Attach the current value, any error and display data to each question."""
     out = []
     for n, q in enumerate(section["questions"], start=1):
-        item = dict(q)
+        item = translate_question(q, lang)
         qid = q["id"]
         item["n"] = n
-        item["error"] = errors.get(qid)
+        item["error"] = translate(errors.get(qid), lang)
         item["value"] = values.get(qid, [] if q["type"] == "checkbox" else "")
         item["other_value"] = values.get(f"{qid}_other", "")
         if q["type"] == "checkbox":
-            item["hint"] = Q.checkbox_hint(q)
+            item["hint"] = translate(Q.checkbox_hint(q), lang)
         if q["type"] == "grid":
             item["rows"] = [
                 {"name": f"{qid}_{i}", "label": text, "value": values.get(f"{qid}_{i}", "")}
-                for i, text in enumerate(q["items"], start=1)
+                for i, text in enumerate(item["items"], start=1)
             ]
-            item["scale"] = [(v, word, f"s{v}" if v != "NA" else "sna") for v, word in Q.SCALE]
+            item["scale"] = rating_scale(lang)
         if q["type"] == "linear":
             item["points"] = [{"v": str(p), "cls": score_class(p, q["min"], q["max"])}
                               for p in range(q["min"], q["max"] + 1)]
@@ -129,6 +136,17 @@ def landing(request):
         "tl": timeline.build(),
         "closed": survey_closed(),
     })
+
+
+def set_language(request, code):
+    """Remember the language and return to the page the respondent was on."""
+    back = request.GET.get("next", "")
+    if not (back.startswith("/") and url_has_allowed_host_and_scheme(back, allowed_hosts=None)):
+        back = "survey:landing"
+    response = redirect(back)
+    if code in dict(LANGUAGES):
+        response.set_cookie(LANGUAGE_COOKIE, code, max_age=60 * 60 * 24 * 365, samesite="Lax")
+    return response
 
 
 def privacy(request):
@@ -184,7 +202,8 @@ def section(request, letter):
         return blocked
 
     sec = Q.section(letter)
-    values = saved(request).get(letter) or drafts(request).get(letter, {})
+    # A draft is always newer than the accepted answers: accepting a part clears it.
+    values = drafts(request).get(letter) or saved(request).get(letter, {})
     errors = {}
 
     if request.method == "POST":
@@ -202,7 +221,7 @@ def section(request, letter):
     step = STEP_OF[letter]
     return render(request, "survey/section.html", {
         "section": sec,
-        "questions": build_questions(sec, values, errors),
+        "questions": build_questions(sec, values, errors, language_of(request)),
         "steps": [{"n": n, "current": n == step, "done": n < step} for n in range(1, STEP_COUNT + 1)],
         "prev_letter": prev_letter,
         "is_last": letter == "E",
@@ -210,7 +229,7 @@ def section(request, letter):
         "items_before": before,
         "items_total": total,
         "show_scale": letter in "BCD",
-        "scale": [(v, word, f"s{v}" if v != "NA" else "sna") for v, word in Q.SCALE],
+        "scale": rating_scale(language_of(request)),
     })
 
 

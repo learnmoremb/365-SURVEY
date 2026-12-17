@@ -4,6 +4,14 @@
 (function () {
   "use strict";
 
+  /* ---- Language ---------------------------------------------------------- */
+  var texts = {};
+  try { texts = JSON.parse(document.getElementById("script-texts").textContent); } catch (e) {}
+  /* The text in the page's language, with {placeholders} filled from `vars`. */
+  function say(text, vars) {
+    return (texts[text] || text).replace(/\{(\w+)\}/g, function (_, k) { return vars[k]; });
+  }
+
   /* ---- Device code (duplicate screening) -------------------------------- */
   var DEVICE_KEY = "zesa_device";
   function readCookie(name) {
@@ -84,7 +92,7 @@
     if (set.dataset.type !== "checkbox") return;
     var max = +set.dataset.max, n = checked(set).length;
     var count = q(set, ".count");
-    if (count) count.textContent = n + " of " + max + " selected";
+    if (count) count.textContent = say("{n} of {max} selected", { n: n, max: max });
     if (max) qa(set, "input[type=checkbox]").forEach(function (b) { b.disabled = !b.checked && n >= max; });
   }
 
@@ -187,22 +195,32 @@
   function markSaving(set) {
     dirtySets.add(set);
     var st = q(set, ".qset-status");
-    st.textContent = "Saving…";
+    st.textContent = say("Saving…");
     st.style.color = "var(--text-muted)";
     clearTimeout(saveTimer);
     saveTimer = setTimeout(save, 700);
   }
   function save() {
     var done = Array.from(dirtySets); dirtySets.clear();
-    fetch(form.dataset.saveUrl, { method: "POST", body: new FormData(form), credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
+    return fetch(form.dataset.saveUrl, { method: "POST", body: new FormData(form), credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function () {
-        done.forEach(function (s) { var st = q(s, ".qset-status"); st.textContent = "Saved"; st.style.color = ""; });
+        done.forEach(function (s) { var st = q(s, ".qset-status"); st.textContent = say("Saved"); st.style.color = ""; });
       })
       .catch(function () {
-        done.forEach(function (s) { var st = q(s, ".qset-status"); st.textContent = "Not saved yet"; st.style.color = "var(--warning-800)"; });
+        done.forEach(function (s) { var st = q(s, ".qset-status"); st.textContent = say("Not saved yet"); st.style.color = "var(--warning-800)"; });
       });
   }
+
+  /* Changing language reloads the page, so save what is filled in first. */
+  var langNav = document.querySelector(".lang-switch");
+  if (langNav) langNav.addEventListener("click", function (e) {
+    var link = e.target.closest("a");
+    if (!link) return;
+    e.preventDefault();
+    clearTimeout(saveTimer);
+    save().then(function () { window.location.href = link.href; });
+  });
 
   /* ---- Progress and the Next button --------------------------------------- */
   function refresh() {
@@ -217,15 +235,15 @@
       else setsLeft++;
     });
     var pct = Math.min(100, Math.round(((itemsBefore + pageDone) / itemsTotal) * 100));
-    if (countEl) countEl.textContent = pageDone + " of " + pageItems + " questions answered on this page";
-    if (percentEl) percentEl.textContent = pct + "% of the survey complete";
+    if (countEl) countEl.textContent = say("{done} of {total} questions answered on this page", { done: pageDone, total: pageItems });
+    if (percentEl) percentEl.textContent = say("{pct}% of the survey complete", { pct: pct });
     if (fill) fill.style.width = pct + "%";
 
     var ready = stop || setsLeft === 0;
     nextBtn.setAttribute("aria-disabled", ready ? "false" : "true");
-    nextBtn.textContent = stop ? "Close survey" : nextBtn.dataset.label;
+    nextBtn.textContent = stop ? say("Close survey") : nextBtn.dataset.label;
     var left = pageItems - pageDone;
-    remainingEl.textContent = ready ? "" : (left === 1 ? "1 question left on this page" : left + " questions left on this page");
+    remainingEl.textContent = ready ? "" : (left === 1 ? say("1 question left on this page") : say("{n} questions left on this page", { n: left }));
   }
 
   /* ---- Events ------------------------------------------------------------- */
@@ -279,14 +297,14 @@
       return;
     }
     nextBtn.setAttribute("aria-disabled", "true");
-    nextBtn.textContent = "Saving…";
+    nextBtn.textContent = say("Saving…");
     setTimeout(function () { nextBtn.disabled = true; }, 0);
   });
 
   /* ---- Start-up: restore state, collapse what is already answered -------- */
   sets.forEach(function (s) {
     updateLimits(s); updateReveals(s);
-    if (isComplete(s) && !s.classList.contains("has-error")) { collapse(s); q(s, ".qset-status").textContent = "Saved"; }
+    if (isComplete(s) && !s.classList.contains("has-error")) { collapse(s); q(s, ".qset-status").textContent = say("Saved"); }
   });
   updateStop(); refresh();
 })();

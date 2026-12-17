@@ -13,5 +13,6 @@ urlpatterns = [
     path("survey/<str:letter>/save/", views.save_draft, name="save"),
     path("thank-you/", views.thanks, name="thanks"),
     path("closed/", views.ineligible, name="ineligible"),
+    path("language/<str:code>/", views.set_language, name="language"),
     path("privacy/", views.privacy, name="privacy"),
 ]

@@ -1,5 +1,7 @@
 from django import template
 
+from ..language import translate
+
 register = template.Library()
 
 
@@ -10,3 +12,9 @@ def get(mapping, key):
         return mapping.get(key)
     except AttributeError:
         return None
+
+
+@register.simple_tag(takes_context=True)
+def t(context, text):
+    """{% t "English text" %} — the text in the respondent's language."""
+    return translate(text, context.get("LANG", "en"))

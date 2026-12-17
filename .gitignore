@@ -12,6 +12,7 @@ db.sqlite3-journal
 # Environment and secrets
 .env
 .env.*
+!.env.example
 
 # Collected static files and editor/OS clutter
 staticfiles/

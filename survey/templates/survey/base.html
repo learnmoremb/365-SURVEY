@@ -1,5 +1,5 @@
-{% load static %}<!DOCTYPE html>
-<html lang="en">
+{% load static survey_tags %}<!DOCTYPE html>
+<html lang="{{ LANG }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,15 +20,17 @@
         <span>{{ SURVEY_TITLE }}</span>
       </span>
     </a>
+    {% include "survey/_language.html" %}
   </header>
   {% endblock %}
   <main>{% block content %}{% endblock %}</main>
   {% block footer %}
   <footer class="site-footer">
-    <span>ZESA · {{ SURVEY_TITLE }} · The survey closes on {{ SURVEY_CLOSES|date:"j F Y" }}.</span>
-    <a href="{% url 'survey:privacy' %}">Privacy and data use</a>
+    <span>ZESA · {{ SURVEY_TITLE }} · {% t "The survey closes on" %} {{ SURVEY_CLOSES }}.</span>
+    <a href="{% url 'survey:privacy' %}">{% t "Privacy and data use" %}</a>
   </footer>
   {% endblock %}
+  {{ SCRIPT_TEXTS|json_script:"script-texts" }}
   {% block scripts %}<script src="{% static 'survey/js/survey.js' %}?v={{ ASSET_VERSION }}" defer></script>{% endblock %}
 </body>
 </html>

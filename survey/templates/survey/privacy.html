@@ -1,8 +1,10 @@
 {% extends "survey/base.html" %}
-{% block title %}Privacy and data use{% endblock %}
+{% load survey_tags %}
+{% block title %}{% t "Privacy and data use" %}{% endblock %}
 {% block content %}
 <div class="survey-ground"><div class="survey-wrap">
 <article class="card prose">
+{% if LANG != "en" %}{% include "survey/_privacy_"|add:LANG|add:".html" %}{% else %}
   <h1 style="color:var(--primary)">Privacy and data use</h1>
   <p>Your answers are confidential and will be reported only in combined form. Taking part is voluntary, and your answers will not affect your supply or account.</p>
 
@@ -23,8 +25,9 @@
 
   <h2>Consent</h2>
   <p>Before you start, we ask you to confirm: “{{ SURVEY_CONSENT }}”</p>
-  <p class="muted body2">The survey closes on {{ SURVEY_CLOSES|date:"j F Y" }}.</p>
+  <p class="muted body2">The survey closes on {{ SURVEY_CLOSES }}.</p>
   <p style="margin:24px 0 0"><a class="btn btn-primary" href="{% url 'survey:landing' %}">Back to the survey</a></p>
+{% endif %}
 </article>
 </div></div>
 {% endblock %}

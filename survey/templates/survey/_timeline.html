@@ -22,8 +22,8 @@ December, holds, then fades back to January (see tl-play in survey.css).
           <img class="tl-photo" src="{% static h.image %}?v={{ ASSET_VERSION }}" alt="" loading="lazy" decoding="async">
           <span class="tl-body">
             <span class="tl-date">{% if h.theme %}<span class="my-line">{{ h.date|date:"F" }}</span>{% else %}<span class="day">{{ h.date|date:"d" }}</span><span class="my"><span>{{ h.date|date:"M" }}</span><span>{{ h.date|date:"Y" }}</span></span>{% endif %}</span>
-            <span class="tl-title-wrap"><span class="tl-title">{{ h.title }}</span></span>
-            <span class="tl-source">{% if h.theme %}{{ h.blurb }}{% else %}{{ h.source }}{% endif %}</span>
+            <span class="tl-title-wrap"><span class="tl-title">{% t h.title %}</span></span>
+            <span class="tl-source">{% if h.theme %}{% t h.blurb %}{% else %}{{ h.source }}{% endif %}</span>
           </span>
         {% if h.theme or not h.url %}</div>{% else %}</a>{% endif %}
       </div>

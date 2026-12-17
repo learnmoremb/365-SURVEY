@@ -1,12 +1,19 @@
-from datetime import datetime
+import re
+from datetime import date, datetime
+from pathlib import Path
 
 from django.contrib.auth.models import User
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from . import analytics as A
+from . import questions as Q
+from .headlines import THEMES
 from .models import Response
+from .language import TABLES
+from .ndebele import NDEBELE
+from .shona import SHONA
 
 
 def customer(ratings, b6=None, **extra):
@@ -103,3 +110,95 @@ class DashboardPageTests(TestCase):
         self.assertContains(res, "Quick fault repairs")
         csv = self.client.get(reverse("survey:dashboard_export")).content.decode("utf-8-sig")
         self.assertIn("Overall SSI (0-100),All,75.0,1", csv)
+
+
+def questionnaire_texts():
+    """Every English text from questions.py that a respondent sees."""
+    yield from (Q.INTRO, Q.CONSENT)
+    yield from (word for _, word in Q.SCALE)
+    for sec in Q.SECTIONS.values():
+        yield sec["title"]
+        if "intro" in sec:
+            yield sec["intro"]
+        for q in sec["questions"]:
+            yield from (q[k] for k in ("label", "help", "min_label", "max_label") if k in q)
+            yield from q.get("items", [])
+            yield from (title for title, _ in q.get("groups", []))
+            yield from (text for _, text in Q.all_options(q))
+            if q["type"] == "checkbox":
+                yield Q.checkbox_hint(q)
+
+
+class ShonaWordingTests(SimpleTestCase):
+    here = Path(__file__).parent
+
+    def assertTranslated(self, texts):
+        texts = list(texts)
+        for lang, (table, _, months) in TABLES.items():
+            self.assertEqual([x for x in texts if x not in table], [], lang)
+            self.assertEqual(len(months), 12, lang)
+
+    def test_languages_in_step(self):
+        self.assertEqual(list(NDEBELE), list(SHONA))
+        for lang in TABLES:
+            self.assertTrue((self.here / f"templates/survey/_privacy_{lang}.html").exists(), lang)
+
+    def test_questionnaire(self):
+        self.assertTranslated(questionnaire_texts())
+        self.assertTranslated(t[k] for t in THEMES for k in ("title", "blurb"))
+
+    def test_templates(self):
+        for path in (self.here / "templates").rglob("*.html"):
+            self.assertTranslated(re.findall(r'{% t "([^"]+)" %}', path.read_text()))
+
+    def test_error_messages(self):
+        for name in ("validation.py", "views.py"):
+            src = (self.here / name).read_text()
+            found = re.findall(r'errors\[[^\]]+\] = \(?"([^"]+)"', src)
+            self.assertTrue(found)
+            self.assertTranslated(found)
+        self.assertTranslated(["Select exactly 3.", "Select at least 1."])
+
+    def test_script(self):
+        src = (self.here / "static/survey/js/survey.js").read_text()
+        for lang, (_, script, _) in TABLES.items():
+            self.assertEqual(set(re.findall(r'say\("([^"]+)"', src)), set(script), lang)
+            for english, text in script.items():
+                self.assertEqual(set(re.findall(r"{\w+}", english)), set(re.findall(r"{\w+}", text)))
+
+
+@override_settings(SURVEY_CLOSES=date(2099, 1, 31))
+class LanguageSwitchTests(TestCase):
+    def test_switch_and_return(self):
+        res = self.client.get(reverse("survey:language", args=["sn"]) + "?next=/start/")
+        self.assertRedirects(res, "/start/")
+        self.assertContains(self.client.get("/start/"), "Musati matanga")
+        self.client.get(reverse("survey:language", args=["nd"]))
+        self.assertContains(self.client.get("/start/"), "Lingakaqalisi")
+        self.client.get(reverse("survey:language", args=["en"]))
+        self.assertContains(self.client.get("/start/"), "Before you start")
+
+    def test_never_leaves_the_site(self):
+        for bad in ("https://example.com/", "//example.com/", "nowhere"):
+            res = self.client.get(reverse("survey:language", args=["sn"]), {"next": bad})
+            self.assertRedirects(res, reverse("survey:landing"))
+
+    def test_every_page_renders_in_each_language(self):
+        for lang in TABLES:
+            self.client.cookies["zesa_lang"] = lang
+            for name in ("landing", "start", "privacy", "thanks", "ineligible"):
+                self.assertContains(self.client.get(reverse(f"survey:{name}")), f'<html lang="{lang}">')
+        self.assertContains(self.client.get(reverse("survey:privacy")), "Esikuthathayo")
+
+    def test_same_codes_and_answers_kept(self):
+        self.client.cookies["zesa_lang"] = "sn"
+        self.client.post("/start/", {"email": "a@example.com", "consent": "yes"})
+        self.assertContains(self.client.get("/survey/A/"), "Mutengi wepamba")
+        self.client.post("/survey/A/save/", {"A1": "25-34", "A2": "Harare"})
+        self.client.get(reverse("survey:language", args=["en"]))
+        self.assertContains(self.client.get("/survey/A/"), 'value="25-34" checked')
+        self.client.get(reverse("survey:language", args=["sn"]))
+        self.assertContains(self.client.post("/survey/A/", {}), "Sarudzai mhinduro imwe chete.")
+        self.client.post("/survey/A/", {"A1": "25-34", "A2": "Harare", "A3": "CBD", "A4": "domestic"})
+        self.assertEqual(self.client.session["answers"]["A"]["A4"], "domestic")
+        self.assertContains(self.client.get("/survey/B/"), "Kuvimbika kwemagetsi")
