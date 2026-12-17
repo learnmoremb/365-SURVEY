@@ -439,10 +439,16 @@
   /* ---- wire up each chart ---------------------------------------------- */
   var CAT = ["c1", "c2", "c3", "c4"];
   function opts(o) { return o.items.map(function (i) { return { label: i.label, value: i.value, pct: i.pct, key: i.key }; }); }
-  function scoreRow(r) { return { label: r.label, value: r.value, n: r.n, dot: bandCls(r.value) }; }
-  var scoreTip = function (r) { return fmt(r.value) + " / 100 · " + esc(bandLabel(r.value)) + (r.n != null ? "<br>" + r.n + " respondents" : ""); };
+  function scoreRow(r) { return { label: r.label, value: r.value, n: r.n, moe: r.moe, dot: bandCls(r.value) }; }
+  var scoreTip = function (r) {
+    return fmt(r.value) + " / 100 · " + esc(bandLabel(r.value)) +
+      (r.moe != null ? "<br>±" + fmt(r.moe) + " (95% margin of error)" : "") +
+      (r.n != null ? "<br>" + r.n + " respondents" : "");
+  };
   var scoreHead = ["Item", "Score (0–100)", "Respondents"];
   var scoreExtra = function (r) { return [r.n == null ? "" : r.n]; };
+  var moeHead = ["Item", "Score (0–100)", "± 95%", "Respondents"];
+  var moeExtra = function (r) { return [r.moe == null ? "–" : "±" + fmt(r.moe), r.n == null ? "" : r.n]; };
 
   var charts = {
     timeline: function (el) { line(el, DATA.timeline); },
@@ -456,15 +462,21 @@
     },
     dimensions: function (el) {
       hbars(el, DATA.dimensions.map(function (d) {
-        return { label: d.key + " " + d.label, sub: d.weight + "%", value: d.value, n: d.n, dot: bandCls(d.value) };
-      }), { max: 100, tip: scoreTip, head: scoreHead, extra: scoreExtra });
+        return { label: d.key + " " + d.label, sub: d.weight + "%", value: d.value, n: d.n, moe: d.moe, dot: bandCls(d.value) };
+      }), { max: 100, tip: scoreTip, head: moeHead, extra: moeExtra });
+    },
+    importance: function (el) {
+      var rows = DATA.importance.map(function (d) { return { label: d.key + " " + d.label, set: d.set, derived: d.derived }; });
+      var top = Math.max.apply(null, rows.map(function (r) { return Math.max(r.set || 0, r.derived || 0); }));
+      pairs(el, rows, [{ key: "set", label: "Set weight %", cls: "c1" }, { key: "derived", label: "Suggested by B9.1 %", cls: "c2" }],
+        { max: Math.max(25, Math.ceil(top / 5) * 5) });
     },
     "dimension-dist": function (el) {
       stacks(el, DATA.dimensions.map(function (d) { return { label: d.key + " " + d.label, parts: d.parts }; }), { first: "Dimension" });
     },
     classes: function (el) {
-      hbars(el, DATA.classes.map(function (c) { return { label: c.label, value: c.value, n: c.n, dot: bandCls(c.value) }; }),
-        { max: 100, tip: scoreTip, head: scoreHead, extra: scoreExtra });
+      hbars(el, DATA.classes.map(function (c) { return { label: c.label, value: c.value, n: c.n, moe: c.moe, dot: bandCls(c.value) }; }),
+        { max: 100, tip: scoreTip, head: moeHead, extra: moeExtra });
     },
     b91: function (el) { stacks(el, [{ label: "", parts: DATA.overall.b91 }], { first: "Answer" }); },
     b93: function (el) {
@@ -473,8 +485,8 @@
     b92: function (el) { stacks(el, [{ label: "", parts: DATA.overall.b92 }], { first: "Answer" }); },
     map: function (el) { map(el, DATA.map, DATA.depots); },
     regions: function (el) {
-      hbars(el, DATA.regions.map(function (g) { return { label: g.label, value: g.value, n: g.n, dot: bandCls(g.value) }; }),
-        { max: 100, tip: scoreTip, head: ["Region", "Score (0–100)", "Responses"], extra: scoreExtra });
+      hbars(el, DATA.regions.map(function (g) { return { label: g.label, value: g.value, n: g.n, moe: g.moe, dot: bandCls(g.value) }; }),
+        { max: 100, tip: scoreTip, head: ["Region", "Score (0–100)", "± 95%", "Responses"], extra: moeExtra });
     },
     nps: function (el) {
       var h = DATA.headline, rows = [];

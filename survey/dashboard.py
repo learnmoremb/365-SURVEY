@@ -98,23 +98,41 @@ def export_csv(request):
     w.writerow(["Filter", "Region", f["region"] or "All", ""])
     if f["sample"]:
         w.writerow(["Note", "Sample data, not real responses", "", ""])
+    w.writerow(["Responses received", "All", r["n_received"], ""])
+    w.writerow(["Rushed responses left out of the scores", "All", r["n_screened"], ""])
     w.writerow(["Overall SSI (0-100)", "All", h["ssi"], r["n"]])
+    w.writerow(["Overall SSI, 95% margin of error (+/-)", "All", h["ssi_moe"], r["n"]])
     w.writerow(["SSI meaning", "All", h["ssi_band"]["label"], ""])
     w.writerow(["Customer Satisfaction Index", "Customers", h["customer_index"], h["n_customers"]])
+    w.writerow(["Customer Satisfaction Index, 95% margin of error (+/-)", "Customers", h["customer_moe"],
+                h["n_customers"]])
     w.writerow(["Stakeholder Relationship Index", "Other stakeholders", h["stakeholder_index"],
                 h["n_stakeholders"]])
+    w.writerow(["Stakeholder Relationship Index, 95% margin of error (+/-)", "Other stakeholders",
+                h["stakeholder_moe"], h["n_stakeholders"]])
     w.writerow(["% satisfied (4 or 5) on B9.1", "Customers", h["pct_satisfied"], h["pct_satisfied_n"]])
+    w.writerow(["% satisfied, 95% margin of error (+/- points)", "Customers", h["pct_satisfied_moe"],
+                h["pct_satisfied_n"]])
     for key, label in (("nps_customers", "Customers (B9.4)"), ("nps_stakeholders", "Stakeholders (D11)")):
         if h[key]:
             w.writerow(["Net Promoter Score", label, h[key]["score"], h[key]["n"]])
+            w.writerow(["Net Promoter Score, 95% margin of error (+/-)", label, h[key]["moe"], h[key]["n"]])
     for d in r["dimensions"]:
         w.writerow([f"Dimension score (weight {d['weight']}%)", f"{d['key']} {d['label']}", d["value"], d["n"]])
+        w.writerow(["Dimension score, 95% margin of error (+/-)", f"{d['key']} {d['label']}", d["moe"], d["n"]])
+    for d in r["importance"]:
+        w.writerow(["Correlation with overall satisfaction B9.1", f"{d['key']} {d['label']}", d["r"], d["n"]])
+        w.writerow(["Weight suggested by B9.1 (%), set weight is " + f"{d['set']:g}%",
+                    f"{d['key']} {d['label']}", d["derived"], d["n"]])
     for c in r["classes"]:
         w.writerow(["Customer Satisfaction Index by class", c["label"], c["value"], c["n"]])
+        w.writerow(["Customer Satisfaction Index by class, 95% margin of error (+/-)", c["label"], c["moe"], c["n"]])
     for g in r["regions"]:
         w.writerow(["Customer Satisfaction Index by region", g["label"], g["value"], g["n"]])
     for d in r["depots"]:
         w.writerow(["Customer Satisfaction Index by depot", f"{d['region']} / {d['name']}", d["value"], d["n"]])
+        w.writerow(["Customer Satisfaction Index by depot, 95% margin of error (+/-)",
+                    f"{d['region']} / {d['name']}", d["moe"], d["n"]])
     for i in r["views"]["e3"]["items"]:
         w.writerow(["E3 priority for 2027 (% of respondents)", i["label"], i["pct"], i["value"]])
     for i in r["stakeholders"]["items"]:

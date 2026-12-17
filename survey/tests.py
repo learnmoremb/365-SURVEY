@@ -77,6 +77,63 @@ class ScoringTests(TestCase):
         self.assertEqual(r["headline"]["ssi"], 50.0)
 
 
+class ExtraMeasureTests(TestCase):
+    def test_margin_of_error_of_a_mean(self):
+        # Scores 0 and 100: sd 70.71, se 50, so ±98.0.
+        self.assertEqual(A.moe_mean([0, 100]), 98.0)
+        self.assertIsNone(A.moe_mean([50]))
+
+    def test_margin_of_error_of_a_percentage(self):
+        self.assertEqual(A.moe_pct(50, 400), 4.9)   # the textbook ±4.9 at n = 400
+        self.assertIsNone(A.moe_pct(50, 1))
+
+    def test_nps_margin_of_error(self):
+        # 50 promoters and 50 detractors of 100: NPS 0, variance 1, so ±19.6.
+        self.assertEqual(A.moe_nps(50, 50, 100), 19.6)
+        self.assertEqual(A.nps([10] * 50 + [0] * 50)["moe"], 19.6)
+
+    def test_ssi_margin_combines_both_groups(self):
+        stake = lambda v: {f"D1_10_{i}": v for i in range(1, 11)}
+        rows = [row(customer("5")), row(customer("1")),
+                row(stake("5"), segment="stakeholder", rtype="media"),
+                row(stake("1"), segment="stakeholder", rtype="media")]
+        h = A.build(rows)["headline"]
+        self.assertEqual(h["customer_moe"], 98.0)
+        self.assertEqual(h["stakeholder_moe"], 98.0)
+        # sqrt(0.8² × 50² + 0.2² × 50²) × 1.96
+        self.assertEqual(h["ssi_moe"], 80.8)
+
+    def test_rushed_responses_are_left_out_of_scores(self):
+        fast = row(customer("1"))
+        fast["duration_seconds"] = 60
+        r = A.build([row(customer("5")), fast])
+        self.assertEqual(r["headline"]["customer_index"], 100.0)
+        self.assertEqual(r["n"], 1)
+        self.assertEqual(r["n_received"], 2)
+        self.assertEqual(r["quality"]["rushed"], 1)
+        self.assertEqual(r["timeline"][-1]["total"], 2)
+
+    @override_settings(SURVEY_EXCLUDE_RUSHED=False)
+    def test_rushed_screening_can_be_turned_off(self):
+        fast = row(customer("1"))
+        fast["duration_seconds"] = 60
+        self.assertEqual(A.build([row(customer("5")), fast])["headline"]["customer_index"], 50.0)
+
+    def test_derived_importance(self):
+        # B1 moves with B9.1, every other dimension stays at 3: all weight goes to B1.
+        rows = []
+        for v in ("1", "3", "5"):
+            a = customer("3", B9_1_1=v)
+            for i in range(1, len(A.grid_items("B1")) + 1):
+                a[f"B1_{i}"] = v
+            rows.append(a)
+        imp = {d["key"]: d for d in A.derived_importance(rows)}
+        self.assertEqual(imp["B1"]["r"], 1.0)
+        self.assertEqual(imp["B1"]["derived"], 100.0)
+        self.assertEqual(imp["B2"]["derived"], 0.0)
+        self.assertEqual(imp["B1"]["set"], 20.0)
+
+
 class DashboardPageTests(TestCase):
     def setUp(self):
         self.staff = User.objects.create_user("staff", password="x", is_staff=True)

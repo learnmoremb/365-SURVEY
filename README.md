@@ -1,6 +1,6 @@
 # ZESA 2026 Stakeholder Satisfaction Survey
 
-This is the Django app for the survey. It covers the UI and the respondent's path through the survey only. Scoring (the SSI) is not built yet.
+This is the Django app for the survey. It covers the respondent's path through the survey and a staff results dashboard that scores the SSI.
 
 ## Run locally
 
@@ -60,6 +60,12 @@ Weights can be changed in `config/settings.py` before fieldwork, then kept fixed
 | `SSI_SEGMENT_WEIGHTS` | `{"customers": 80, "stakeholders": 20}`, the document's example |
 | `SSI_CLASS_WEIGHTS` | Not set, so every customer counts equally. Set shares such as `{"domestic": 60, "commercial": 15, …}` once customer base or revenue shares are agreed |
 | `SURVEY_RUSHED_SECONDS` | `180`. A response finished faster than this counts as rushed |
+| `SURVEY_EXCLUDE_RUSHED` | `True`. Rushed responses are left out of every score (the document says to screen them out). They still count under fieldwork quality and in the running total |
+
+Beyond the five steps, the dashboard and CSV also give:
+
+- **95% margins of error** on the SSI, both indices, every dimension, customer class, region and depot, % satisfied and NPS. Means use 1.96 × standard error; weighted indices combine the groups' standard errors by their weights; NPS uses the variance of a difference of two shares.
+- **What drives overall satisfaction:** each dimension's correlation with B9.1, scaled into suggested weights beside the set weights. Step 3 of the document suggests deriving the weights this way. It is advice for fixing the weights before launch and never changes the index.
 
 ## Steps and routing (from A4)
 
