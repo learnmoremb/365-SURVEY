@@ -370,71 +370,94 @@
     tableView(el, ["Date", "That day", "Running total"], points.map(function (p) { return [p.date, p.value, p.total]; }));
   }
 
-  /* ---- map: depot bubbles on Zimbabwe, with a Greater Harare inset ------ */
-  function map(el, m, depots) {
-    var W = Math.max(300, el.clientWidth);
-    var wide = W >= 560;
-    var lons = m.outline.map(function (p) { return p[0]; }), lats = m.outline.map(function (p) { return p[1]; });
-    var minLon = Math.min.apply(null, lons), maxLon = Math.max.apply(null, lons);
-    var minLat = Math.min.apply(null, lats), maxLat = Math.max.apply(null, lats);
-    var k = Math.cos((minLat + maxLat) / 2 * Math.PI / 180);
-    var mainW = wide ? W * 0.68 : W, pad = 10;
-    var scale = (mainW - 2 * pad) / ((maxLon - minLon) * k);
-    var mainH = (maxLat - minLat) * scale + 2 * pad;
-    var insetW = wide ? W - mainW - 16 : W, insetH = wide ? Math.min(mainH, insetW * 0.95) : W * 0.7;
-    var H = wide ? mainH : mainH + insetH + 28;
-    var svg = newSvg(el, W, H);
-    function P(lon, lat) { return [pad + (lon - minLon) * k * scale, pad + (maxLat - lat) * scale]; }
-    var d = m.outline.map(function (p, i) { var q = P(p[0], p[1]); return (i ? "L" : "M") + q[0].toFixed(1) + "," + q[1].toFixed(1); }).join("") + "Z";
-    svgEl("path", { d: d, "class": "land" }, svg);
+  /* ---- map: depot circles on OpenStreetMap; click one for its results ---- */
+  // Colours come from the score tokens in dashboard.css (--c-s1 … --c-s5).
+  function token(name) { return getComputedStyle(document.querySelector(".dash-page") || document.body).getPropertyValue(name).trim(); }
+  function bandColour(v) { return v == null ? "#94A3B8" : token("--c-" + bandCls(v)) || "#1E3A5F"; }
 
+  function depotPopup(x) {
+    var segs = DATA.segments.map(function (s) { return x.segments[s.key] ? x.segments[s.key] + " " + s.label.toLowerCase() + (x.segments[s.key] === 1 ? "" : "s") : null; })
+      .filter(Boolean).join(" · ");
+    var html = "<div class='pop'><p class='pop-title'>" + esc(x.name) + "</p><p class='pop-sub'>" + esc(x.region) + "</p>";
+    if (!x.n) return html + "<p class='pop-empty'>No responses yet.</p></div>";
+    html += "<div class='pop-score'><span class='pop-big'>" + fmt(x.value) + "</span>" +
+      "<span><i class='dot " + bandCls(x.value) + "'></i>" + esc(bandLabel(x.value)) +
+      "<br><small>Customer Satisfaction Index" + (x.moe != null ? " ±" + fmt(x.moe) : "") + "</small></span></div>";
+    if (x.small) html += "<p class='pop-warn'>Fewer than " + DATA.quality.min_sample + " responses: read with care.</p>";
+    html += "<dl class='pop-stats'>" +
+      "<div><dt>Responses</dt><dd>" + x.n + "</dd></div>" +
+      "<div><dt>Satisfied (B9.1)</dt><dd>" + (x.pct_satisfied == null ? "–" : fmt(x.pct_satisfied, 0) + "%") + "</dd></div>" +
+      "<div><dt>NPS</dt><dd>" + (x.nps == null ? "–" : (x.nps > 0 ? "+" : "") + x.nps) + "</dd></div>" +
+      "<div><dt>Stakeholder index</dt><dd>" + fmt(x.sri) + "</dd></div></dl>";
+    if (segs) html += "<p class='pop-sub'>" + esc(segs) + "</p>";
+    if (x.dims.some(function (d) { return d.value != null; })) {
+      html += "<p class='pop-h'>Score by dimension</p><ul class='pop-bars'>" + x.dims.map(function (d) {
+        return "<li><span class='pop-lbl'>" + esc(d.key + " " + d.label) + "</span><span class='pop-track'><i style='width:" +
+          (d.value == null ? 0 : Math.max(2, d.value)) + "%;background:" + bandColour(d.value) + "'></i></span><b>" + fmt(d.value) + "</b></li>";
+      }).join("") + "</ul>";
+    }
+    if (x.priorities.length) {
+      html += "<p class='pop-h'>Top priorities for 2027 (E3)</p><ol class='pop-list'>" + x.priorities.map(function (p) {
+        return "<li>" + esc(p.label) + " <span>" + fmt(p.pct, 0) + "%</span></li>";
+      }).join("") + "</ol>";
+    }
+    return html + "</div>";
+  }
+
+  var depotMap = null, depotMarkers = {};
+  function map(el, depots) {
+    if (depotMap) { depotMap.invalidateSize(); return; }   // built once; just refit on tab switch or resize
+    if (!window.L) return empty(el, "The map could not load. Check the internet connection; the depot table below has the same figures.");
+    el.innerHTML = "";
+    var box = document.createElement("div");
+    box.className = "osm-map";
+    el.appendChild(box);
+    depotMap = L.map(box, { scrollWheelZoom: false, minZoom: 5, zoomSnap: 0.25, zoomControl: false });
+    L.control.zoom({ position: "bottomleft" }).addTo(depotMap);   // keeps the top clear for popups
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 18,
+      // OpenStreetMap's tile policy needs a referrer; Django's default policy sends none cross-site.
+      referrerPolicy: "strict-origin-when-cross-origin",
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(depotMap);
+    depotMap.fitBounds([[-22.42, 25.24], [-15.61, 33.06]]);   // Zimbabwe
+    // Keep the popup inside the map on narrow screens.
+    depotMap.on("popupopen", function (e) {
+      var w = Math.min(320, box.clientWidth - 56);
+      if (e.popup.options.maxWidth !== w) {
+        e.popup.options.maxWidth = w;
+        e.popup.options.minWidth = Math.min(260, w);
+        e.popup.options.maxHeight = Math.min(340, box.clientHeight - 80);
+        e.popup.update();
+      }
+    });
     var maxN = Math.max.apply(null, depots.map(function (x) { return x.n; })) || 1;
-    function radius(n, big) { return n ? Math.max(3.5, Math.sqrt(n / maxN) * (big ? 11 : 12)) : 3; }
-    function tipFor(x) {
-      return "<strong>" + esc(x.name) + "</strong>" + esc(x.region) + "<br>Customer index: " + fmt(x.value) +
-        (x.value != null ? " (" + esc(bandLabel(x.value)) + ")" : "") + "<br>Responses: " + x.n +
-        (x.small ? " (under " + DATA.quality.min_sample + ")" : "") + (x.pct_satisfied != null ? "<br>Satisfied overall: " + fmt(x.pct_satisfied, 0) + "%" : "");
-    }
-    function bubble(parent, cx, cy, x, big) {
-      var cls = "bubble mark " + (x.value == null ? "none" : "fill-" + bandCls(x.value)) + (x.small ? " small" : "");
-      var c = svgEl("circle", { cx: cx, cy: cy, r: radius(x.n, big), "class": cls }, parent);
-      hover(c, tipFor(x));
-      return c;
-    }
-    var hb = m.harare_box;
-    var harare = depots.filter(function (x) { return x.region === "Harare Region"; });
-    var others = depots.filter(function (x) { return x.region !== "Harare Region"; });
-    // Largest first so small circles stay on top.
-    others.slice().sort(function (a, b) { return b.n - a.n; }).forEach(function (x) {
-      var q = P(x.lon, x.lat); bubble(svg, q[0], q[1], x, false);
+    // Largest first so small circles stay clickable on top.
+    depots.slice().sort(function (a, b) { return b.n - a.n; }).forEach(function (x) {
+      var m = L.circleMarker([x.lat, x.lon], {
+        radius: x.n ? Math.max(6, Math.sqrt(x.n / maxN) * 14) : 5,
+        color: "#fff", weight: 2, fillColor: bandColour(x.value),
+        fillOpacity: !x.n ? 0.6 : x.small ? 0.45 : 0.9
+      }).addTo(depotMap);
+      m.bindTooltip(esc(x.name) + (x.value != null ? " · " + fmt(x.value) : ""), { direction: "top", offset: [0, -4] });
+      m.bindPopup(function () { return depotPopup(x); }, { maxWidth: 320, minWidth: 260, maxHeight: 340, autoPanPadding: [16, 16] });
+      depotMarkers[x.name] = m;
     });
-    var b0 = P(hb.lon[0], hb.lat[1]), b1 = P(hb.lon[1], hb.lat[0]);
-    svgEl("rect", { x: b0[0], y: b0[1], width: b1[0] - b0[0], height: b1[1] - b0[1], "class": "inset-box" }, svg);
-    [["Bulawayo", 28.58, -20.15], ["Mutare", 32.67, -18.97], ["Masvingo", 30.83, -20.07], ["Gweru", 29.82, -19.45], ["Hwange", 26.5, -18.36]].forEach(function (t) {
-      var q = P(t[1], t[2]), nearEdge = q[0] > mainW - 50;
-      text(svg, q[0] + (nearEdge ? -9 : 9), q[1] + 3, t[0], "town", nearEdge ? "end" : "start");
-    });
-
-    // Inset
-    var ix = wide ? mainW + 16 : 0, iy = wide ? 0 : mainH + 28;
-    svgEl("rect", { x: ix, y: iy, width: insetW, height: insetH, rx: 8, "class": "inset-frame" }, svg);
-    text(svg, ix + 10, iy + 18, "Greater Harare", "lbl-strong");
-    var ik = Math.min((insetW - 30) / ((hb.lon[1] - hb.lon[0]) * k), (insetH - 40) / (hb.lat[1] - hb.lat[0]));
-    function IP(lon, lat) { return [ix + 15 + (lon - hb.lon[0]) * k * ik, iy + 28 + (hb.lat[1] - lat) * ik]; }
-    if (wide) svgEl("path", { d: "M" + b1[0] + "," + b0[1] + "L" + ix + "," + (iy + 10), "class": "leader" }, svg);
-    harare.slice().sort(function (a, b) { return b.n - a.n; }).forEach(function (x) {
-      var q = IP(x.lon, x.lat);
-      bubble(svg, q[0], q[1], x, true);
-      text(svg, q[0], q[1] + radius(x.n, true) + 11, x.name, "town", "middle");
-    });
-
     var leg = DATA.bands.map(function (b) { return { label: b.range + " " + b.label, cls: b.cls }; });
     leg.push({ label: "No responses", cls: "muted" });
     legend(el, leg);
-    tableView(el, ["Depot", "Region", "Responses", "Customer index"], depots.map(function (x) {
-      return [x.name, x.region, x.n, fmt(x.value)];
-    }));
   }
+
+  // Depot names in the table open that depot on the map.
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest && e.target.closest("[data-depot]");
+    if (!btn || !depotMap) return;
+    var m = depotMarkers[btn.getAttribute("data-depot")];
+    if (!m) return;
+    document.querySelector("[data-chart=map]").scrollIntoView({ behavior: "smooth", block: "center" });
+    depotMap.setView(m.getLatLng(), Math.max(depotMap.getZoom(), 11));
+    m.openPopup();
+  });
 
   /* ---- wire up each chart ---------------------------------------------- */
   var CAT = ["c1", "c2", "c3", "c4"];
@@ -483,7 +506,7 @@
       stacks(el, [{ label: "", parts: DATA.overall.b93.map(function (i) { return { label: i.label, value: i.value, cls: i.cls }; }) }], { first: "Answer" });
     },
     b92: function (el) { stacks(el, [{ label: "", parts: DATA.overall.b92 }], { first: "Answer" }); },
-    map: function (el) { map(el, DATA.map, DATA.depots); },
+    map: function (el) { map(el, DATA.depots); },
     regions: function (el) {
       hbars(el, DATA.regions.map(function (g) { return { label: g.label, value: g.value, n: g.n, moe: g.moe, dot: bandCls(g.value) }; }),
         { max: 100, tip: scoreTip, head: ["Region", "Score (0–100)", "± 95%", "Responses"], extra: moeExtra });
@@ -549,15 +572,54 @@
     }
   };
 
+  // Charts in a hidden tab have no width yet; they are drawn when their tab opens.
   function drawAll() {
     hideTip();
-    document.querySelectorAll("[data-ring]").forEach(ring);
+    document.querySelectorAll("[data-ring]").forEach(function (el) { if (el.offsetParent) ring(el); });
     document.querySelectorAll("[data-chart]").forEach(function (el) {
+      if (!el.offsetParent) return;
       var fn = charts[el.getAttribute("data-chart")];
       if (fn) { try { fn(el); } catch (err) { empty(el, "This chart could not be drawn."); if (window.console) console.error(err); } }
     });
   }
-  drawAll();
+
+  /* ---- tabs: one panel at a time, remembered in the address (#customers) -- */
+  var tabBar = document.querySelector(".dash-tabs");
+  var tabs = tabBar ? Array.prototype.slice.call(tabBar.querySelectorAll("[role=tab]")) : [];
+  function showTab(key, focus) {
+    var tab = tabs.filter(function (t) { return t.getAttribute("data-tab") === key; })[0] || tabs[0];
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+    });
+    if (focus) tab.focus();
+    // Bring the open tab into view in the tab bar on narrow screens.
+    var left = tab.offsetLeft - tabBar.offsetLeft;
+    if (left < tabBar.scrollLeft || left + tab.offsetWidth > tabBar.scrollLeft + tabBar.clientWidth) tabBar.scrollLeft = left - 16;
+    if (history.replaceState && location.hash !== "#" + tab.getAttribute("data-tab")) history.replaceState(null, "", "#" + tab.getAttribute("data-tab"));
+    drawAll();
+  }
+  if (tabs.length) {
+    tabBar.hidden = false;
+    tabs.forEach(function (t, i) {
+      t.addEventListener("click", function () { showTab(t.getAttribute("data-tab")); });
+      t.addEventListener("keydown", function (e) {
+        var j = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : null;
+        if (j == null) return;
+        e.preventDefault();
+        showTab(tabs[(j + tabs.length) % tabs.length].getAttribute("data-tab"), true);
+      });
+    });
+    // Keep the open tab when filters are applied or the CSV link is used.
+    var form = document.querySelector(".dash-filters");
+    if (form) form.addEventListener("submit", function () { form.action = location.pathname + location.hash; });
+    window.addEventListener("hashchange", function () { showTab(location.hash.slice(1)); });
+    showTab(location.hash.slice(1));
+  } else {
+    drawAll();
+  }
   var lastW = window.innerWidth, timer;
   window.addEventListener("resize", function () {
     if (window.innerWidth === lastW) return;

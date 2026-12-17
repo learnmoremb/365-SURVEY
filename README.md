@@ -26,14 +26,14 @@ Then open http://localhost:8000. To see responses, create an admin user with `py
 
 ## Results dashboard
 
-Staff open `/dashboard/` after signing in at `/admin/` (the account needs "Staff status"). It shows the 2026 Stakeholder Satisfaction Index and the supporting measures from the document's index method:
+Staff open `/dashboard/` after signing in at `/admin/` (the account needs "Staff status"). It shows the 2026 Stakeholder Satisfaction Index and the supporting measures from the document's index method, split into tabs: Overview (headline, responses, NPS), Customers, Locations, Business, Stakeholders, Priorities (with the latest comments) and Fieldwork (who took part, fieldwork quality). The open tab is kept in the address, such as `/dashboard/#locations`, and survives applying filters.
 
 | Section | Charts |
 |---|---|
 | Headline | Overall SSI and what it means, Customer Satisfaction Index, Stakeholder Relationship Index, % satisfied (B9.1), NPS (B9.4 and D11) |
 | Responses | Running total by day (line); respondent type (pie) |
 | Customer service standards | Score by dimension B1–B8 with weights; domestic and business compared; rating mix per dimension; index by customer class; B9.1, B9.2, B9.3 |
-| By location | Depot map of Zimbabwe with a Greater Harare inset; index by region; table of all depots |
+| By location | OpenStreetMap depot map: click a depot (or its name in the depot table) to see its index ± margin, responses, % satisfied, NPS, stakeholder index, B1–B8 scores and top E3 priorities; index by region; table of all depots |
 | Net Promoter Score | Detractors, passives and promoters for customers and stakeholders |
 | Business customers (Part C) | Item scores, cost of an hour without power, how interruptions were handled. Reported separately, not in the index |
 | Other stakeholders (Part D) | Item scores; who responded |
@@ -49,8 +49,8 @@ Staff open `/dashboard/` after signing in at `/admin/` (the account needs "Staff
 | `survey/analytics.py` | The SSI calculation (steps 1–5 of the index method) and every supporting measure |
 | `survey/dashboard.py` | The dashboard and CSV views (staff only) |
 | `survey/demo.py` | The sample responses |
-| `survey/geo.py` | A simplified Zimbabwe outline and approximate depot locations. Check them against ZESA's records before publishing |
-| `survey/static/survey/js/dashboard.js` | The chart templates: bars, stacked bars, columns, pie, line and map |
+| `survey/geo.py` | Approximate depot locations. Check them against ZESA's records before publishing |
+| `survey/static/survey/js/dashboard.js` | The chart templates: bars, stacked bars, columns, pie and line, plus the depot map (Leaflet 1.9.4 from unpkg, OpenStreetMap tiles; the staff browser needs internet access for both) |
 
 Weights can be changed in `config/settings.py` before fieldwork, then kept fixed. Each one defaults to the document's proposal:
 

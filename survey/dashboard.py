@@ -12,7 +12,7 @@ from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
 
-from . import analytics, demo, geo
+from . import analytics, demo
 from . import questions as Q
 from .models import ContactRequest, DuplicateAttempt, Response
 
@@ -72,7 +72,7 @@ def dashboard(request):
     return render(request, "survey/dashboard.html", {
         "f": f,
         "r": results,
-        "chart_data": {**results, "map": geo.map_data()},
+        "chart_data": results,
         "segment_choices": [(k, v["label"]) for k, v in Q.SEGMENTS.items()],
         "region_choices": REGIONS,
         "comments_keep": [] if f["sample"] else _comments(rows, "E1"),

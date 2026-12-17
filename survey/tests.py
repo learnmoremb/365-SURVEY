@@ -134,6 +134,18 @@ class ExtraMeasureTests(TestCase):
         self.assertEqual(imp["B1"]["set"], 20.0)
 
 
+class DepotDetailTests(TestCase):
+    def test_depot_popup_figures(self):
+        a = customer("5", B9_1_1="5", B9_4=10, E3=["fault_response", "billing"])
+        b = customer("1", B9_1_1="1", B9_4=0, E3=["fault_response"])
+        d = next(x for x in A.build([row(a), row(b)])["depots"] if x["name"] == "CBD")
+        self.assertEqual(d["segments"]["domestic"], 2)
+        self.assertEqual(d["dims"][0]["key"], "B1")
+        self.assertEqual(d["dims"][0]["value"], 50.0)
+        self.assertEqual(d["nps"], 0)
+        self.assertEqual(d["priorities"][0]["pct"], 100.0)
+
+
 class DashboardPageTests(TestCase):
     def setUp(self):
         self.staff = User.objects.create_user("staff", password="x", is_staff=True)

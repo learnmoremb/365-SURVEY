@@ -268,6 +268,22 @@ def item_scores(rows, qid):
     return out
 
 
+def depot_detail(rows, cust_rows):
+    """What the map shows when a depot is clicked: who answered, B1-B8, NPS, E3."""
+    seg = Counter(r["segment"] for r in rows)
+    priorities = option_counts([r["answers"] for r in rows], "E3", multi=True)
+    top = sorted((i for i in priorities["items"] if i["value"]), key=lambda i: -i["value"])[:3]
+    customer_nps = nps(r["answers"].get("B9_4") for r in cust_rows)
+    return {
+        "segments": {k: seg.get(k, 0) for k in Q.SEGMENTS},
+        "dims": [{"key": qid, "label": label,
+                  "value": _avg(respondent_dimension(r["answers"], qid) for r in cust_rows)}
+                 for qid, label, _ in DIMENSIONS],
+        "nps": customer_nps["score"] if customer_nps else None,
+        "priorities": [{"label": i["label"], "pct": i["pct"]} for i in top],
+    }
+
+
 # --- The whole dashboard -------------------------------------------------------
 def build(responses, duplicate_attempts=0, contact_requests=0, today=None):
     """
@@ -365,6 +381,7 @@ def build(responses, duplicate_attempts=0, contact_requests=0, today=None):
                 "sri": _avg(r.get("_sri") for r in rows),
                 "pct_satisfied": pct_satisfied(r["answers"].get("B9_1_1") for r in cust_rows),
                 "band": band_for(value), "small": len(rows) < MIN_SAMPLE,
+                **depot_detail(rows, cust_rows),
             })
     written = by_depot.get("__written__", [])
     regions = []
