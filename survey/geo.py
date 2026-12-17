@@ -1,29 +1,10 @@
 """
-Map data for the dashboard.
-
-ZIMBABWE_OUTLINE is a simplified national border (about 35 points, the scale
-of a 1:110m world map), as (longitude, latitude). It is accurate enough to
-place depots, not for measuring distance.
+Map data for the dashboard. The map itself is OpenStreetMap (see dashboard.js).
 
 DEPOT_COORDS are approximate locations (latitude, longitude) of the town or
 suburb each customer service centre serves, for plotting only. Check them
 against ZESA's own records before the results are published.
 """
-
-ZIMBABWE_OUTLINE = [
-    (31.19, -22.25), (30.66, -22.15), (30.32, -22.27), (29.84, -22.10), (29.43, -22.09),
-    (28.79, -21.64), (28.02, -21.49), (27.73, -20.85), (27.72, -20.50), (27.30, -20.39),
-    (26.16, -19.29), (25.85, -18.71), (25.65, -18.54), (25.26, -17.74), (26.38, -17.85),
-    (26.71, -17.96), (27.04, -17.94), (27.60, -17.29), (28.47, -16.47), (28.83, -16.39),
-    (28.95, -16.04), (29.52, -15.64), (30.27, -15.51), (30.34, -15.88), (31.17, -15.86),
-    (31.64, -16.07), (31.85, -16.32), (32.33, -16.39), (32.85, -16.71), (32.85, -17.98),
-    (32.65, -18.67), (32.61, -19.42), (32.77, -19.72), (32.66, -20.30), (32.51, -20.40),
-    (32.24, -21.12), (31.19, -22.25),
-]
-
-# Box around greater Harare, drawn as an inset because its 12 depots are
-# only a few kilometres apart.
-HARARE_BOX = {"lon": (30.88, 31.32), "lat": (-18.08, -17.70)}
 
 DEPOT_COORDS = {
     # Harare Region
@@ -57,6 +38,3 @@ DEPOT_COORDS = {
     "Vic Falls": (-17.93, 25.84), "Lupane Sub Depot": (-18.93, 27.80),
 }
 
-
-def map_data():
-    return {"outline": ZIMBABWE_OUTLINE, "harare_box": HARARE_BOX}
