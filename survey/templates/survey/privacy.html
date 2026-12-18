@@ -11,7 +11,7 @@
   <h2>What we collect</h2>
   <ul>
     <li><strong>Your answers</strong> to Parts A to E. Part A asks for your age group, city or town, depot and the type of customer or stakeholder you are. We do not ask for your name, ID or account number.</li>
-    <li><strong>Your email address</strong>, used only so that each person answers once. We store a scrambled, one-way code made from it, not the address itself, and that code is kept apart from your answers.</li>
+    <li><strong>Your email address or mobile number</strong>, used only so that each person answers once. We store a scrambled, one-way code made from it, not the address or number itself, and that code is kept apart from your answers.</li>
     <li><strong>A random device code</strong> saved in your browser, used only to screen out duplicate responses. It does not identify you. A scrambled version is kept with your answers so that several responses sent from one shared phone or tablet can be checked during data cleaning.</li>
     <li><strong>Contact details, only if you choose.</strong> If you answer “Yes” to “May we contact you about your feedback?”, the name, phone or email you give is optional and is kept separate from your answers.</li>
   </ul>
@@ -26,7 +26,7 @@
   <h2>Consent</h2>
   <p>Before you start, we ask you to confirm: “{{ SURVEY_CONSENT }}”</p>
   <p class="muted body2">The survey closes on {{ SURVEY_CLOSES }}.</p>
-  <p style="margin:24px 0 0"><a class="btn btn-primary" href="{% url 'survey:landing' %}">Back to the survey</a></p>
+  <p style="margin:24px 0 0"><a class="btn btn-primary" href="{% url 'survey:start' %}">Back to the survey</a></p>
 {% endif %}
 </article>
 </div></div>

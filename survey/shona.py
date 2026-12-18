@@ -21,13 +21,13 @@ SHONA = {
     # --- Title, introduction, consent ---------------------------------------
     "2026 Stakeholder Satisfaction Survey":
         "Ongororo Yekugutsikana Kwevanodyidzana neZESA 2026",
-    "Thank you for taking part. ZESA has gone 365 days without load shedding, "
+    "Thank you for taking part. ZESA (Private) Limited has gone 365 days without load shedding, "
     "and we want to know how we are doing on everything else. This survey takes "
     "about 8 minutes. Your answers are confidential and will be reported only in "
     "combined form. Taking part is voluntary, and your answers will not affect "
     "your supply or account. Results will shape our priorities in 2027. The "
     "survey closes on 31 January 2027.":
-        "Tinokutendai nekutora chikamu. ZESA yapedza mazuva 365 pasina load shedding, "
+        "Tinokutendai nekutora chikamu. ZESA (Private) Limited yapedza mazuva 365 pasina load shedding, "
         "uye tinoda kuziva kuti tiri kuita sei pane zvimwe zvese. Ongororo iyi inotora "
         "maminitsi anenge 8. Mhinduro dzenyu dzichachengetwa dziri pakavanzika, uye "
         "dzichashumwa chete dzakabatanidzwa nedzevamwe. Kutora chikamu isarudzo yenyu, "
@@ -275,6 +275,8 @@ SHONA = {
     "Standard scale": "Chiyero",
     "Some questions still need an answer. They are marked below.":
         "Pane mibvunzo isati yapindurwa. Yaratidzwa pasi apa.",
+    'Choose an answer to “Which best describes you?” and the questions for you will appear below.':
+        'Sarudzai mhinduro pamubvunzo unoti “Ndezvipi zvinokutsanangurai zvakanyanya?”, mibvunzo yenyu igobva yabuda pasi apa.',
     "Back": "Dzokerai",
     "Next": "Enderai mberi",
     "Submit survey": "Tumirai mhinduro",
@@ -310,8 +312,8 @@ SHONA = {
         "Pindurai mutsara wega wega (sarudzai N/A pane zvisingakubatii).",
     "Choose a number on the scale.": "Sarudzai nhamba pachiyero.",
     "Choose Yes or No.": "Sarudzai Hongu kana Kwete.",
-    "Enter a valid email address, for example name@example.com.":
-        "Nyorai email yakarurama, semuenzaniso zita@example.com.",
+    'Enter a valid email address or mobile number, for example name@example.com or 0772 123 456.':
+        'Nyorai email kana nhamba yenhare yakarurama, semuenzaniso zita@example.com kana 0772 123 456.',
     "Tick the box to agree before you start.": "Isai chiratidzo mubhokisi kuti mabvuma musati matanga.",
 
     # --- Other pages --------------------------------------------------------------
@@ -319,10 +321,10 @@ SHONA = {
     "The survey closes on": "Ongororo ichavharwa musi wa",
     "The survey closed on": "Ongororo yakavharwa musi wa",
     "Privacy and data use": "Kuchengetedzwa nekushandiswa kwemashoko enyu",
-    "Our journey this year": "Rwendo rwedu gore rino",
     "Start survey": "Tangai ongororo",
     "Before you start": "Musati matanga",
-    "Email address": "Email yenyu",
+    'Email address or mobile number':
+        'Email kana nhamba yenhare',
     "Used only to make sure each person answers once. It is not stored with your answers.":
         "Inongoshandiswa kuona kuti munhu mumwe nemumwe apindura kamwe chete. Haichengetwi pamwe nemhinduro dzenyu.",
     "Consent:": "Mvumo:",
@@ -337,29 +339,14 @@ SHONA = {
     "The most responses allowed from this device have already been received. If you have not taken part yet, please use another device.":
         "Mhinduro dzinobvumirwa kubva pafoni kana kombiyuta ino dzatokwana. Kana musati matora "
         "chikamu, ndapota shandisai imwe foni kana kombiyuta.",
-    "We have already received a response for this email address. We use one response per person. Thank you for your time.":
-        "Takatogamuchira mhinduro kubva paemail iyi. Munhu mumwe nemumwe anopindura kamwe chete. "
-        "Tinotenda nenguva yenyu.",
+    'We have already received a response for this email address or mobile number. We use one response per person. Thank you for your time.':
+        'Takatogamuchira mhinduro kubva paemail kana nhamba yenhare iyi. Munhu mumwe nemumwe anopindura kamwe chete. Tinotenda nenguva yenyu.',
     "Survey closed": "Ongororo yavharwa",
     "The survey has closed.": "Ongororo yavharwa.",
     "Thank you for your interest.": "Tinotenda nekufarira kwenyu.",
     "This survey is for people aged 18 and over, so it ends here. Thank you for your time.":
         "Ongororo iyi ndeyevanhu vane makore 18 zvichikwira, saka yaperera pano. Tinotenda nenguva yenyu.",
     "Return to the start page": "Dzokerai kupeji yekutanga",
-
-    # Timeline cards written by ZESA. News headlines stay as they were published.
-    "Customer care": "Kubatsirwa kwevatengi",
-    "Dial 704 for the ZETDC Contact Centre: faults and enquiries":
-        "Fonerai 704 kuZETDC Contact Centre: mafault nemibvunzo",
-    "Maintenance": "Kugadzirisa",
-    "Crews keeping lines and equipment in good order":
-        "Vashandi vanochengetedza waya nemichina zviri pamamiriro akanaka",
-    "Distribution": "Kuparadzirwa kwemagetsi",
-    "Taking power from the grid to homes and businesses":
-        "Kuendesa magetsi kudzimba nekumabhizinesi",
-    "Generation": "Kugadzirwa kwemagetsi",
-    "Hydro, thermal and solar plants powering Zimbabwe":
-        "Magetsi emvura, emarasha neezuva anoshandiswa muZimbabwe",
 }
 
 # Texts survey.js writes into the page. {words in braces} are filled in there.

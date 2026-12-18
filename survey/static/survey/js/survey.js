@@ -41,12 +41,14 @@
   var percentEl = document.getElementById("survey-percent");
   var fill = document.getElementById("progress-fill");
   var itemsBefore = +form.dataset.itemsBefore || 0;
-  var itemsTotal = +form.dataset.itemsTotal || 1;
+  var itemsAfter = +form.dataset.itemsAfter || 0;
+  var typeParts = qa(form, ".type-part");
+  var typeWait = document.getElementById("type-wait");
 
   function q(el, sel) { return el.querySelector(sel); }
   function qa(el, sel) { return Array.prototype.slice.call(el.querySelectorAll(sel)); }
   function checked(set) { return qa(set, ".q-body input:checked"); }
-  function visible(set) { return set.style.display !== "none"; }
+  function visible(set) { return set.style.display !== "none" && !set.closest("[hidden]"); }
   function labelOf(input) { var s = input.closest("label").querySelector("span:not(.mark):not(.num):not(.word)"); return s ? s.textContent.trim() : input.value; }
   function esc(t) { var d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
 
@@ -108,6 +110,24 @@
       var c = q(set, "input[type=radio]:checked");
       box.hidden = !(c && c.value === box.dataset.revealFor);
     });
+  }
+
+  /* Page 1: show the questions for the type chosen in A4 and swap them as soon
+     as it changes. Inputs in hidden parts are disabled, so they are neither
+     autosaved nor submitted, and their answers are dropped on the server. */
+  function applyRoute() {
+    if (!typeParts.length) return;
+    var picked = form.querySelector("input[data-segment]:checked");
+    var segment = picked && !stopSelected() ? picked.dataset.segment : "";
+    typeParts.forEach(function (part) {
+      var show = !!segment && part.dataset.segments.split(" ").indexOf(segment) !== -1;
+      if (part.hidden === !show) return;
+      part.hidden = !show;
+      qa(part, "input, select, textarea").forEach(function (el) { el.disabled = !show; });
+      if (show) qa(part, ".qset").forEach(updateLimits);
+    });
+    if (typeWait) typeWait.hidden = !!segment || stopSelected();
+    sets.filter(visible).forEach(function (s, i) { q(s, ".qn").textContent = i + 1; });
   }
 
   function updateStop() {
@@ -234,7 +254,7 @@
       if (ok) { s.classList.remove("has-error"); qa(s, ".grid-row.missing").forEach(function (r) { r.classList.remove("missing"); }); }
       else setsLeft++;
     });
-    var pct = Math.min(100, Math.round(((itemsBefore + pageDone) / itemsTotal) * 100));
+    var pct = Math.min(100, Math.round(((itemsBefore + pageDone) / (itemsBefore + pageItems + itemsAfter || 1)) * 100));
     if (countEl) countEl.textContent = say("{done} of {total} questions answered on this page", { done: pageDone, total: pageItems });
     if (percentEl) percentEl.textContent = say("{pct}% of the survey complete", { pct: pct });
     if (fill) fill.style.width = pct + "%";
@@ -253,7 +273,7 @@
       updateLimits(set); updateReveals(set); markSaving(set);
       if (collapsesOnTap(set, e.target)) scheduleCollapse(set, 450);
     }
-    updateStop(); refresh();
+    updateStop(); applyRoute(); refresh();
   });
   form.addEventListener("input", function (e) {
     var set = e.target.closest(".qset");
@@ -306,15 +326,8 @@
     updateLimits(s); updateReveals(s);
     if (isComplete(s) && !s.classList.contains("has-error")) { collapse(s); q(s, ".qset-status").textContent = say("Saved"); }
   });
-  updateStop(); refresh();
-})();
-
-/* Landing timeline: a tap on a touch screen pauses or resumes it (a mouse pauses it by hovering). */
-(function () {
-  var wrap = document.querySelector(".tl-wrap");
-  if (!wrap) return;
-  wrap.addEventListener("pointerup", function (e) {
-    if (e.pointerType === "mouse" || e.target.closest("a")) return;
-    wrap.classList.toggle("is-paused");
+  typeParts.forEach(function (part) {
+    if (part.hidden) qa(part, "input, select, textarea").forEach(function (el) { el.disabled = true; });
   });
+  updateStop(); applyRoute(); refresh();
 })();

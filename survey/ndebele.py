@@ -19,8 +19,8 @@ MONTHS = ["Zibandlela", "Nhlolanja", "Mbimbitho", "Mabasa", "Nkwenkwezi", "Nhlan
 NDEBELE = {
     '2026 Stakeholder Satisfaction Survey':
         'Uhlolo Lokweneliseka Kwabaphathelene le-ZESA 2026',
-    'Thank you for taking part. ZESA has gone 365 days without load shedding, and we want to know how we are doing on everything else. This survey takes about 8 minutes. Your answers are confidential and will be reported only in combined form. Taking part is voluntary, and your answers will not affect your supply or account. Results will shape our priorities in 2027. The survey closes on 31 January 2027.':
-        'Siyabonga ngokuphathiseka kwenu. I-ZESA isiqede insuku ezingama-365 kungela i-load shedding, njalo sifuna ukwazi ukuthi senza njani kwezinye inhlelo zethu. Lolu hlolo luthatha imizuzwa engaba ngu-8. Izimpendulo zenu zigcinwa ziyimfihlo, njalo zizabikwa zihlanganiswe lezabanye. Ukuphathiseka kungokuzikhethela kwenu, njalo impendulo zenu kaziyikuphazamisa amagetsi enu loba i-account yenu. Okuzaphuma kuzasinceda ukukhetha esizakuqakathekisa ngo-2027. Uhlolo luzavalwa ngomhla ka-31 Zibandlela 2027.',
+    'Thank you for taking part. ZESA (Private) Limited has gone 365 days without load shedding, and we want to know how we are doing on everything else. This survey takes about 8 minutes. Your answers are confidential and will be reported only in combined form. Taking part is voluntary, and your answers will not affect your supply or account. Results will shape our priorities in 2027. The survey closes on 31 January 2027.':
+        'Siyabonga ngokuphathiseka kwenu. I-ZESA (Private) Limited isiqede insuku ezingama-365 kungela i-load shedding, njalo sifuna ukwazi ukuthi senza njani kwezinye inhlelo zethu. Lolu hlolo luthatha imizuzwa engaba ngu-8. Izimpendulo zenu zigcinwa ziyimfihlo, njalo zizabikwa zihlanganiswe lezabanye. Ukuphathiseka kungokuzikhethela kwenu, njalo impendulo zenu kaziyikuphazamisa amagetsi enu loba i-account yenu. Okuzaphuma kuzasinceda ukukhetha esizakuqakathekisa ngo-2027. Uhlolo luzavalwa ngomhla ka-31 Zibandlela 2027.',
     'I agree to take part and for my answers to be used for this purpose, in line with applicable data protection law.':
         'Ngiyavuma ukuphathiseka lokuthi izimpendulo zami zisebenziswe ngale njongo, kulandelwa umthetho wokuvikelwa kolwazi lwabantu.',
     'Very dissatisfied':
@@ -369,6 +369,8 @@ NDEBELE = {
         'Isilinganiso',
     'Some questions still need an answer. They are marked below.':
         'Kulemibuzo engakaphendulwa. Itshengisiwe ngezansi.',
+    'Choose an answer to “Which best describes you?” and the questions for you will appear below.':
+        'Khethani impendulo embuzweni othi “Yikuphi okulichaza kangcono?”, imibuzo yenu izavela ngezansi.',
     'Back':
         'Buyelani emuva',
     'Next':
@@ -425,8 +427,8 @@ NDEBELE = {
         'Khethani inombolo esilinganisweni.',
     'Choose Yes or No.':
         'Khethani Yebo kumbe Hatshi.',
-    'Enter a valid email address, for example name@example.com.':
-        'Bhalani i-email eqondileyo, isibonelo ibizo@example.com.',
+    'Enter a valid email address or mobile number, for example name@example.com or 0772 123 456.':
+        'Bhalani i-email kumbe inombolo yefoni eqondileyo, isibonelo ibizo@example.com kumbe 0772 123 456.',
     'Tick the box to agree before you start.':
         'Fakani uphawu ebhokisini ukutshengisa ukuthi liyavuma lingakaqalisi.',
     'Language':
@@ -437,14 +439,12 @@ NDEBELE = {
         'Uhlolo lwavalwa ngomhla',
     'Privacy and data use':
         'Ukuvikelwa lokusebenziswa kolwazi lwenu',
-    'Our journey this year':
-        'Uhambo lwethu kulumnyaka',
     'Start survey':
         'Qalisani uhlolo',
     'Before you start':
         'Lingakaqalisi',
-    'Email address':
-        'I-email yenu',
+    'Email address or mobile number':
+        'I-email kumbe inombolo yefoni',
     'Used only to make sure each person answers once. It is not stored with your answers.':
         'Isebenziswa kuphela ukubona ukuthi umuntu ngamunye uphendula kanye kuphela. Kayigcinwa lezimpendulo zenu.',
     'Consent:':
@@ -463,8 +463,8 @@ NDEBELE = {
         'Selike laphendula kade.',
     'The most responses allowed from this device have already been received. If you have not taken part yet, please use another device.':
         'Izimpendulo ezivumelekileyo ezivela kule foni kumbe ikhompyutha sezigcwele. Nxa lingakaphenduli, sebenzisani enye ifoni kumbe ikhompyutha.',
-    'We have already received a response for this email address. We use one response per person. Thank you for your time.':
-        'Sesiyitholile impendulo evela kule email. Umuntu ngamunye uphendula kanye kuphela. Siyabonga ngesikhathi senu.',
+    'We have already received a response for this email address or mobile number. We use one response per person. Thank you for your time.':
+        'Sesiyitholile impendulo evela kule email kumbe inombolo yefoni. Umuntu ngamunye uphendula kanye kuphela. Siyabonga ngesikhathi senu.',
     'Survey closed':
         'Uhlolo luvaliwe',
     'The survey has closed.':
@@ -475,22 +475,6 @@ NDEBELE = {
         'Lolu hlolo ngolwabantu abaleminyaka eli-18 kusiya phezulu, ngakho luphelela lapha. Siyabonga ngesikhathi senu.',
     'Return to the start page':
         'Buyelani ekhasini lokuqala',
-    'Customer care':
-        'Ukusizwa kwabathengi',
-    'Dial 704 for the ZETDC Contact Centre: faults and enquiries':
-        'Fonelani u-704 ku-ZETDC Contact Centre: ama-fault lemibuzo',
-    'Maintenance':
-        'Ukulungisa',
-    'Crews keeping lines and equipment in good order':
-        'Abasebenzi abagcina izintambo lemitshini kusesimeni esihle',
-    'Distribution':
-        'Ukuhanjiswa kwamagetsi',
-    'Taking power from the grid to homes and businesses':
-        'Ukuhambisa amagetsi emizini lemabhizinesini',
-    'Generation':
-        'Ukwenziwa kwamagetsi',
-    'Hydro, thermal and solar plants powering Zimbabwe':
-        'Izindawo ezenza amagetsi ngamanzi, ngamalahle langelanga eZimbabwe',
 }
 
 # Texts survey.js writes into the page. {words in braces} are filled in there.

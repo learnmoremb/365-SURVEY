@@ -25,13 +25,14 @@ ALLOWED_HOSTS = [h for h in env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,tes
 CSRF_TRUSTED_ORIGINS = [o for o in env("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o]
 
 INSTALLED_APPS = [
+    # First, so survey/templates/admin/ can add the dashboard link to the admin.
+    "survey",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "survey",
 ]
 
 MIDDLEWARE = [
@@ -97,7 +98,10 @@ TIME_ZONE = "Africa/Harare"
 USE_I18N = True
 USE_TZ = True
 
-STATIC_URL = "static/"
+# Serve the whole site under a path, e.g. DJANGO_URL_PREFIX=survey for
+# https://zeda.co.zw/survey/ behind another server's nginx. Empty: site root.
+URL_PREFIX = env("DJANGO_URL_PREFIX", "").strip("/")
+STATIC_URL = f"/{URL_PREFIX}/static/" if URL_PREFIX else "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
@@ -127,4 +131,4 @@ SURVEY_MAX_RESPONSES_PER_DEVICE = int(env("SURVEY_MAX_RESPONSES_PER_DEVICE", "3"
 SURVEY_EMAIL_PEPPER = env("SURVEY_EMAIL_PEPPER", SECRET_KEY)
 
 # Appended to CSS/JS links (?v=) so browsers fetch new files after a deploy.
-ASSET_VERSION = env("ASSET_VERSION", "12")
+ASSET_VERSION = env("ASSET_VERSION", "15")

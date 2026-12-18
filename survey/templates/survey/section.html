@@ -15,17 +15,12 @@
 
   <form method="post" id="section-form" novalidate
         data-save-url="{% url 'survey:save' section.letter %}"
-        data-items-before="{{ items_before }}" data-items-total="{{ items_total }}">
+        data-items-before="{{ items_before }}" data-items-after="{{ items_after }}">
     {% csrf_token %}
 
     <header class="card section-head">
       <h1>{% t section.title %}</h1>
       {% if section.intro %}<p class="muted">{% t section.intro %}</p>{% endif %}
-      {% if show_scale %}
-      <ul class="scale-legend" aria-label="{% t "Standard scale" %}">
-        {% for v, word, cls in scale %}<li class="{{ cls }}"><b>{% if v == "NA" %}N/A{% else %}{{ v }}{% endif %}</b> {{ word }}</li>{% endfor %}
-      </ul>
-      {% endif %}
       <div class="progress">
         <div class="progress-bar" aria-hidden="true"><span id="progress-fill"></span></div>
         <div class="progress-meta">
@@ -39,8 +34,26 @@
     <div class="notice error" role="alert">{% t "Some questions still need an answer. They are marked below." %}</div>
     {% endif %}
 
-    {% for q in questions %}
-      {% include "survey/questions/_set.html" %}
+    {% for block in blocks %}
+    {% if block.segments %}
+    <div class="type-part" data-segments="{{ block.segments }}"{% if not block.shown %} hidden{% endif %}>
+      <header class="card part-head">
+        <h2>{% t block.title %}</h2>
+        {% if block.intro %}<p class="muted">{% t block.intro %}</p>{% endif %}
+        {% if block.show_scale %}
+        <ul class="scale-legend" aria-label="{% t "Standard scale" %}">
+          {% for v, word, cls in scale %}<li class="{{ cls }}"><b>{% if v == "NA" %}N/A{% else %}{{ v }}{% endif %}</b> {{ word }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+      </header>
+      {% for q in block.questions %}{% include "survey/questions/_set.html" %}{% endfor %}
+    </div>
+    {% else %}
+      {% for q in block.questions %}{% include "survey/questions/_set.html" %}{% endfor %}
+      {% if section.letter == "A" %}
+      <p class="notice type-wait" id="type-wait"{% if not awaiting_type %} hidden{% endif %}>{% t "Choose an answer to “Which best describes you?” and the questions for you will appear below." %}</p>
+      {% endif %}
+    {% endif %}
     {% endfor %}
 
     <div class="section-nav">

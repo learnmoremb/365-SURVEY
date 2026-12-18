@@ -1,0 +1,54 @@
+{% extends "survey/base.html" %}
+{% load static %}
+{% block title %}Responses{% endblock %}
+{% block body_class %}dash-page{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'survey/css/dashboard.css' %}?v={{ ASSET_VERSION }}">{% endblock %}
+{% block header %}{% include "survey/_dash_header.html" %}{% endblock %}
+{% block content %}
+<div class="dash">
+  <h1 class="dash-title">Responses</h1>
+  {% include "survey/_response_filters.html" with show_written=True %}
+
+  {% if not total %}
+  <p class="dash-notice" role="status"><strong>No responses yet.</strong> Each completed survey appears here. To preview the charts, choose “Sample data” on the dashboard.</p>
+  {% else %}
+  <p class="dash-count">{{ page.paginator.count }} of {{ total }} response{{ total|pluralize }}{% if filtered %} match the filters{% endif %}. Newest first. Choose one to read every answer.</p>
+
+  <div class="card table-wrap resp-table">
+    <table>
+      <thead><tr>
+        <th scope="col">Submitted</th><th scope="col">Respondent</th><th scope="col">Depot</th>
+        <th scope="col" title="Overall satisfaction, 1 to 5 (B9.1 or D1.10)">Overall</th>
+        <th scope="col" title="Likelihood to recommend, 0 to 10 (B9.4 or D11)">Recommend</th>
+        <th scope="col">Keep doing (E1)</th><th scope="col">Improve in 2027 (E2)</th><th scope="col"><span class="sr-only">Open</span></th>
+      </tr></thead>
+      <tbody>
+      {% for row in rows %}
+        <tr>
+          <td class="nowrap">{{ row.r.submitted_at|date:"j M Y, H:i" }}{% if row.language != "English" %}<br><span class="tag">{{ row.language }}</span>{% endif %}</td>
+          <td>{{ row.type }}<br><span class="muted">{{ row.segment }}</span></td>
+          <td>{{ row.r.depot }}<br><span class="muted">{{ row.region }}</span></td>
+          <td>{% if row.overall %}<span class="sum-chip s{{ row.overall }}">{{ row.overall }}</span>{% else %}<span class="muted">–</span>{% endif %}</td>
+          <td>{% if row.recommend is not None %}{{ row.recommend }}{% else %}<span class="muted">–</span>{% endif %}</td>
+          <td class="said">{{ row.keep|truncatechars:140 }}</td>
+          <td class="said">{{ row.improve|truncatechars:140 }}</td>
+          <td><a class="btn btn-ghost btn-sm" href="{% url 'survey:response' row.r.pk %}?back={{ request.get_full_path|urlencode }}">View</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8">No responses match these filters.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page.has_other_pages %}
+  <nav class="pager" aria-label="Pages">
+    {% if page.has_previous %}<a class="btn btn-ghost btn-sm" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page.previous_page_number }}">← Newer</a>{% endif %}
+    <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="btn btn-ghost btn-sm" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page.next_page_number }}">Older →</a>{% endif %}
+  </nav>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}{% endblock %}

@@ -1,4 +1,8 @@
 from django.contrib import admin
+from django.contrib.auth import REDIRECT_FIELD_NAME
+from django.contrib.auth.decorators import login_not_required
+from django.urls import reverse
+from django.utils.html import format_html
 
 from .models import ContactRequest, DuplicateAttempt, Participant, Response
 
@@ -22,11 +26,15 @@ class SharedDeviceFilter(admin.SimpleListFilter):
 
 @admin.register(Response)
 class ResponseAdmin(admin.ModelAdmin):
-    list_display = ("submitted_at", "segment", "respondent_type", "depot",
-                    "duration_seconds", "device_short", "device_response_no")
-    list_filter = (SharedDeviceFilter, "segment", "respondent_type")
+    list_display = ("submitted_at", "segment", "respondent_type", "depot", "language",
+                    "duration_seconds", "device_short", "device_response_no", "read_link")
+    list_filter = (SharedDeviceFilter, "segment", "respondent_type", "language")
     search_fields = ("depot", "device_hash")
     readonly_fields = [f.name for f in Response._meta.fields]
+
+    @admin.display(description="Answers")
+    def read_link(self, obj):
+        return format_html('<a href="{}">Read</a>', reverse("survey:response", args=[obj.pk]))
 
     @admin.display(description="Device")
     def device_short(self, obj):
@@ -49,3 +57,26 @@ class DuplicateAttemptAdmin(admin.ModelAdmin):
 @admin.register(ContactRequest)
 class ContactRequestAdmin(admin.ModelAdmin):
     list_display = ("created_at", "name", "phone", "email")
+
+
+# Staff who sign in at /admin/ land on the results dashboard. Signing in on
+# the way to a particular admin page (?next=/admin/survey/response/…) still
+# goes to that page.
+_admin_login = admin.site.login
+
+
+@login_not_required
+def login_to_dashboard(request, extra_context=None):
+    wanted = request.POST.get(REDIRECT_FIELD_NAME) or request.GET.get(REDIRECT_FIELD_NAME)
+    if wanted in (None, "", reverse("admin:index")):
+        request.GET = request.GET.copy()
+        request.GET[REDIRECT_FIELD_NAME] = reverse("survey:dashboard")
+        if REDIRECT_FIELD_NAME in request.POST:
+            request.POST = request.POST.copy()
+            request.POST[REDIRECT_FIELD_NAME] = reverse("survey:dashboard")
+    return _admin_login(request, extra_context)
+
+
+admin.site.login = login_to_dashboard
+admin.site.site_header = "ZESA (Private) Limited · Stakeholder Satisfaction Survey"
+admin.site.site_title = "ZESA (Private) Limited survey admin"

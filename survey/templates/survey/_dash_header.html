@@ -1,0 +1,16 @@
+{% load static %}<header class="site-header dash-header">
+  <a class="brand" href="{% url 'survey:dashboard' %}" style="flex-direction:row;align-items:center;gap:12px">
+    <img src="{% static 'survey/img/zesa-logo.png' %}" alt="ZESA (Private) Limited">
+    <span style="display:flex;flex-direction:column">
+      <strong>Results dashboard</strong>
+      <span>{{ SURVEY_TITLE }}</span>
+    </span>
+  </a>
+  <nav class="dash-nav" aria-label="Staff pages">
+    <a href="{% url 'survey:dashboard' %}"{% if nav == "dashboard" %} aria-current="page"{% endif %}>Dashboard</a>
+    <a href="{% url 'survey:responses' %}"{% if nav == "responses" %} aria-current="page"{% endif %}>Responses</a>
+    <a href="{% url 'survey:said' %}"{% if nav == "said" %} aria-current="page"{% endif %}>What people said</a>
+    <a href="{% url 'admin:index' %}">Admin</a>
+    <a href="{% url 'survey:start' %}">Survey</a>
+  </nav>
+</header>

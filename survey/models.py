@@ -33,6 +33,8 @@ class Response(models.Model):
     segment = models.CharField(max_length=12)          # domestic / business / stakeholder
     respondent_type = models.CharField(max_length=20)  # the A4 answer
     depot = models.CharField(max_length=120, blank=True)
+    language = models.CharField(blank=True, default="", max_length=2,
+                                help_text="Language the survey was answered in: en, sn or nd")
     answers = models.JSONField()
     submitted_at = models.DateTimeField(auto_now_add=True)
     duration_seconds = models.PositiveIntegerField(null=True, blank=True)

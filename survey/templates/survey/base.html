@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}{{ SURVEY_TITLE }}{% endblock %} · ZESA</title>
+  <title>{% block title %}{{ SURVEY_TITLE }}{% endblock %} · ZESA (Private) Limited</title>
   <link rel="icon" href="{% static 'survey/img/favicon.png' %}">
   <link rel="preload" href="{% static 'survey/fonts/montserrat-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'survey/css/survey.css' %}?v={{ ASSET_VERSION }}">
@@ -13,10 +13,10 @@
   <div class="crest-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   {% block header %}
   <header class="site-header">
-    <a class="brand" href="{% url 'survey:landing' %}" style="flex-direction:row;align-items:center;gap:12px">
-      <img src="{% static 'survey/img/zesa-logo.png' %}" alt="ZESA">
+    <a class="brand" href="{% url 'survey:start' %}" style="flex-direction:row;align-items:center;gap:12px">
+      <img src="{% static 'survey/img/zesa-logo.png' %}" alt="ZESA (Private) Limited">
       <span style="display:flex;flex-direction:column">
-        <strong>ZESA</strong>
+        <strong>ZESA (Private) Limited</strong>
         <span>{{ SURVEY_TITLE }}</span>
       </span>
     </a>
@@ -26,7 +26,7 @@
   <main>{% block content %}{% endblock %}</main>
   {% block footer %}
   <footer class="site-footer">
-    <span>ZESA · {{ SURVEY_TITLE }} · {% t "The survey closes on" %} {{ SURVEY_CLOSES }}.</span>
+    <span>ZESA (Private) Limited · {{ SURVEY_TITLE }} · {% t "The survey closes on" %} {{ SURVEY_CLOSES }}.</span>
     <a href="{% url 'survey:privacy' %}">{% t "Privacy and data use" %}</a>
   </footer>
   {% endblock %}

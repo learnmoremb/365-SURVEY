@@ -1,0 +1,19 @@
+{% extends "admin/base_site.html" %}
+{% comment %}
+Adds the results dashboard to every admin page. Extends Django's own
+admin/base_site.html (the survey app is listed first in INSTALLED_APPS).
+{% endcomment %}
+{% block extrastyle %}{{ block.super }}
+<style>
+  .dash-link { display: inline-block; margin-right: 12px; padding: 4px 12px; border-radius: 4px;
+               background: var(--message-success-bg, #dfd); color: var(--body-fg) !important;
+               font-weight: 600; text-decoration: none !important; }
+  .dash-link:hover { filter: brightness(.95); }
+  /* In the header: just before "Welcome, …" on the right. */
+  #header > .dash-link { order: 1; margin: 0 16px 0 auto; }
+  #header > #user-tools { order: 2; }
+</style>
+{% endblock %}
+{% comment %}nav-global, not userlinks: some admin pages (Change password) replace userlinks.{% endcomment %}
+{% block nav-global %}{% if user.is_active and user.is_staff %}<a class="dash-link" href="{% url 'survey:dashboard' %}">Results dashboard</a>{% endif %}{% endblock %}
+{% block content_title %}{% if not is_popup and request.resolver_match.view_name == 'admin:index' %}<p><a class="dash-link" href="{% url 'survey:dashboard' %}">Open the results dashboard →</a></p>{% endif %}{{ block.super }}{% endblock %}

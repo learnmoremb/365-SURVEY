@@ -3,7 +3,7 @@
     <p class="group-title">{{ gtitle }}</p>
     <div class="options">
       {% for v, text in opts %}
-      <label class="opt"><input type="radio" name="{{ q.id }}" value="{{ v }}"{% if q.value == v %} checked{% endif %}{% if q.other == v %} data-other{% endif %}><span>{{ text }}</span></label>
+      <label class="opt"><input type="radio" name="{{ q.id }}" value="{{ v }}"{% if q.segment_of %} data-segment="{{ q.segment_of|get:v }}"{% endif %}{% if q.value == v %} checked{% endif %}{% if q.other == v %} data-other{% endif %}><span>{{ text }}</span></label>
       {% endfor %}
     </div>
   {% endfor %}

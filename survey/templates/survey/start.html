@@ -9,10 +9,10 @@
     <h2>{% t "Before you start" %}</h2>
     <p class="muted body2">{{ SURVEY_INTRO }}</p>
 
-    <label class="field-label" for="email">{% t "Email address" %}</label>
-    <input class="input" type="email" id="email" name="email" value="{{ email }}" autocomplete="email" inputmode="email" required aria-describedby="email-help">
-    <p class="help body2 muted" id="email-help" style="margin:4px 0 0">{% t "Used only to make sure each person answers once. It is not stored with your answers." %}</p>
-    {% if errors.email %}<p class="notice error" role="alert">{% t errors.email %}</p>{% endif %}
+    <label class="field-label" for="identity">{% t "Email address or mobile number" %}</label>
+    <input class="input" type="text" id="identity" name="identity" value="{{ identity }}" autocomplete="email" autocapitalize="off" spellcheck="false" required aria-describedby="identity-help">
+    <p class="help body2 muted" id="identity-help" style="margin:4px 0 0">{% t "Used only to make sure each person answers once. It is not stored with your answers." %}</p>
+    {% if errors.identity %}<p class="notice error" role="alert">{% t errors.identity %}</p>{% endif %}
 
     <label class="consent">
       <input type="checkbox" name="consent" value="yes" required>
@@ -20,8 +20,7 @@
     </label>
     {% if errors.consent %}<p class="notice error" role="alert">{% t errors.consent %}</p>{% endif %}
 
-    <div class="section-nav">
-      <a class="btn btn-ghost" href="{% url 'survey:landing' %}">{% t "Back" %}</a>
+    <div class="section-nav" style="justify-content:flex-end">
       <button class="btn btn-primary" type="submit">{% t "Start survey" %}</button>
     </div>
     <p class="body2 muted" style="margin:16px 0 0">{% t "Read how we handle your data:" %} <a href="{% url 'survey:privacy' %}">{% t "Privacy and data use" %}</a>.</p>
