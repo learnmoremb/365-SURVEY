@@ -23,7 +23,7 @@ SCALE = [
 ]
 
 INTRO = (
-    "Thank you for taking part. ZESA has gone 365 days without load shedding, "
+    "Thank you for taking part. ZESA (Private) Limited has gone 365 days without load shedding, "
     "and we want to know how we are doing on everything else. This survey takes "
     "about 8 minutes. Your answers are confidential and will be reported only in "
     "combined form. Taking part is voluntary, and your answers will not affect "

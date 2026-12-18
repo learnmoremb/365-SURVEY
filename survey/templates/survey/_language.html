@@ -1,0 +1,5 @@
+{% load survey_tags %}<nav class="lang-switch" aria-label="{% t "Language" %}">
+  {% for code, name in LANGUAGES %}
+  <a href="{% url 'survey:language' code %}?next={{ request.path|urlencode }}" lang="{{ code }}" hreflang="{{ code }}" rel="nofollow"{% if code == LANG %} aria-current="true"{% endif %}>{{ name }}</a>
+  {% endfor %}
+</nav>

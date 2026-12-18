@@ -25,13 +25,14 @@ ALLOWED_HOSTS = [h for h in env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,tes
 CSRF_TRUSTED_ORIGINS = [o for o in env("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o]
 
 INSTALLED_APPS = [
+    # First, so survey/templates/admin/ can add the dashboard link to the admin.
+    "survey",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "survey",
 ]
 
 MIDDLEWARE = [
@@ -97,7 +98,10 @@ TIME_ZONE = "Africa/Harare"
 USE_I18N = True
 USE_TZ = True
 
-STATIC_URL = "static/"
+# Serve the whole site under a path, e.g. DJANGO_URL_PREFIX=survey for
+# https://zeda.co.zw/survey/ behind another server's nginx. Empty: site root.
+URL_PREFIX = env("DJANGO_URL_PREFIX", "").strip("/")
+STATIC_URL = f"/{URL_PREFIX}/static/" if URL_PREFIX else "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
@@ -107,9 +111,12 @@ SESSION_COOKIE_AGE = 60 * 60 * 24 * 3
 SESSION_SAVE_EVERY_REQUEST = True
 
 if not DEBUG:
+    # Serves the collected static files; runserver does this itself in DEBUG.
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
+    # Set DJANGO_SECURE_COOKIES=false only to test over plain http.
+    SESSION_COOKIE_SECURE = env_bool("DJANGO_SECURE_COOKIES", True)
+    CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
     SECURE_CONTENT_TYPE_NOSNIFF = True
 
 # ---------------------------------------------------------------------------
@@ -124,4 +131,4 @@ SURVEY_MAX_RESPONSES_PER_DEVICE = int(env("SURVEY_MAX_RESPONSES_PER_DEVICE", "3"
 SURVEY_EMAIL_PEPPER = env("SURVEY_EMAIL_PEPPER", SECRET_KEY)
 
 # Appended to CSS/JS links (?v=) so browsers fetch new files after a deploy.
-ASSET_VERSION = env("ASSET_VERSION", "10")
+ASSET_VERSION = env("ASSET_VERSION", "15")

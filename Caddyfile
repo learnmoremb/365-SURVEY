@@ -1,0 +1,5 @@
+# Caddy passes Host and sets X-Forwarded-Proto itself, which Django needs.
+{$SITE_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:8000
+}

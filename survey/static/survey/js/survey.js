@@ -4,6 +4,14 @@
 (function () {
   "use strict";
 
+  /* ---- Language ---------------------------------------------------------- */
+  var texts = {};
+  try { texts = JSON.parse(document.getElementById("script-texts").textContent); } catch (e) {}
+  /* The text in the page's language, with {placeholders} filled from `vars`. */
+  function say(text, vars) {
+    return (texts[text] || text).replace(/\{(\w+)\}/g, function (_, k) { return vars[k]; });
+  }
+
   /* ---- Device code (duplicate screening) -------------------------------- */
   var DEVICE_KEY = "zesa_device";
   function readCookie(name) {
@@ -33,12 +41,14 @@
   var percentEl = document.getElementById("survey-percent");
   var fill = document.getElementById("progress-fill");
   var itemsBefore = +form.dataset.itemsBefore || 0;
-  var itemsTotal = +form.dataset.itemsTotal || 1;
+  var itemsAfter = +form.dataset.itemsAfter || 0;
+  var typeParts = qa(form, ".type-part");
+  var typeWait = document.getElementById("type-wait");
 
   function q(el, sel) { return el.querySelector(sel); }
   function qa(el, sel) { return Array.prototype.slice.call(el.querySelectorAll(sel)); }
   function checked(set) { return qa(set, ".q-body input:checked"); }
-  function visible(set) { return set.style.display !== "none"; }
+  function visible(set) { return set.style.display !== "none" && !set.closest("[hidden]"); }
   function labelOf(input) { var s = input.closest("label").querySelector("span:not(.mark):not(.num):not(.word)"); return s ? s.textContent.trim() : input.value; }
   function esc(t) { var d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
 
@@ -84,7 +94,7 @@
     if (set.dataset.type !== "checkbox") return;
     var max = +set.dataset.max, n = checked(set).length;
     var count = q(set, ".count");
-    if (count) count.textContent = n + " of " + max + " selected";
+    if (count) count.textContent = say("{n} of {max} selected", { n: n, max: max });
     if (max) qa(set, "input[type=checkbox]").forEach(function (b) { b.disabled = !b.checked && n >= max; });
   }
 
@@ -100,6 +110,24 @@
       var c = q(set, "input[type=radio]:checked");
       box.hidden = !(c && c.value === box.dataset.revealFor);
     });
+  }
+
+  /* Page 1: show the questions for the type chosen in A4 and swap them as soon
+     as it changes. Inputs in hidden parts are disabled, so they are neither
+     autosaved nor submitted, and their answers are dropped on the server. */
+  function applyRoute() {
+    if (!typeParts.length) return;
+    var picked = form.querySelector("input[data-segment]:checked");
+    var segment = picked && !stopSelected() ? picked.dataset.segment : "";
+    typeParts.forEach(function (part) {
+      var show = !!segment && part.dataset.segments.split(" ").indexOf(segment) !== -1;
+      if (part.hidden === !show) return;
+      part.hidden = !show;
+      qa(part, "input, select, textarea").forEach(function (el) { el.disabled = !show; });
+      if (show) qa(part, ".qset").forEach(updateLimits);
+    });
+    if (typeWait) typeWait.hidden = !!segment || stopSelected();
+    sets.filter(visible).forEach(function (s, i) { q(s, ".qn").textContent = i + 1; });
   }
 
   function updateStop() {
@@ -187,22 +215,32 @@
   function markSaving(set) {
     dirtySets.add(set);
     var st = q(set, ".qset-status");
-    st.textContent = "Saving…";
+    st.textContent = say("Saving…");
     st.style.color = "var(--text-muted)";
     clearTimeout(saveTimer);
     saveTimer = setTimeout(save, 700);
   }
   function save() {
     var done = Array.from(dirtySets); dirtySets.clear();
-    fetch(form.dataset.saveUrl, { method: "POST", body: new FormData(form), credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
+    return fetch(form.dataset.saveUrl, { method: "POST", body: new FormData(form), credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function () {
-        done.forEach(function (s) { var st = q(s, ".qset-status"); st.textContent = "Saved"; st.style.color = ""; });
+        done.forEach(function (s) { var st = q(s, ".qset-status"); st.textContent = say("Saved"); st.style.color = ""; });
       })
       .catch(function () {
-        done.forEach(function (s) { var st = q(s, ".qset-status"); st.textContent = "Not saved yet"; st.style.color = "var(--warning-800)"; });
+        done.forEach(function (s) { var st = q(s, ".qset-status"); st.textContent = say("Not saved yet"); st.style.color = "var(--warning-800)"; });
       });
   }
+
+  /* Changing language reloads the page, so save what is filled in first. */
+  var langNav = document.querySelector(".lang-switch");
+  if (langNav) langNav.addEventListener("click", function (e) {
+    var link = e.target.closest("a");
+    if (!link) return;
+    e.preventDefault();
+    clearTimeout(saveTimer);
+    save().then(function () { window.location.href = link.href; });
+  });
 
   /* ---- Progress and the Next button --------------------------------------- */
   function refresh() {
@@ -216,16 +254,16 @@
       if (ok) { s.classList.remove("has-error"); qa(s, ".grid-row.missing").forEach(function (r) { r.classList.remove("missing"); }); }
       else setsLeft++;
     });
-    var pct = Math.min(100, Math.round(((itemsBefore + pageDone) / itemsTotal) * 100));
-    if (countEl) countEl.textContent = pageDone + " of " + pageItems + " questions answered on this page";
-    if (percentEl) percentEl.textContent = pct + "% of the survey complete";
+    var pct = Math.min(100, Math.round(((itemsBefore + pageDone) / (itemsBefore + pageItems + itemsAfter || 1)) * 100));
+    if (countEl) countEl.textContent = say("{done} of {total} questions answered on this page", { done: pageDone, total: pageItems });
+    if (percentEl) percentEl.textContent = say("{pct}% of the survey complete", { pct: pct });
     if (fill) fill.style.width = pct + "%";
 
     var ready = stop || setsLeft === 0;
     nextBtn.setAttribute("aria-disabled", ready ? "false" : "true");
-    nextBtn.textContent = stop ? "Close survey" : nextBtn.dataset.label;
+    nextBtn.textContent = stop ? say("Close survey") : nextBtn.dataset.label;
     var left = pageItems - pageDone;
-    remainingEl.textContent = ready ? "" : (left === 1 ? "1 question left on this page" : left + " questions left on this page");
+    remainingEl.textContent = ready ? "" : (left === 1 ? say("1 question left on this page") : say("{n} questions left on this page", { n: left }));
   }
 
   /* ---- Events ------------------------------------------------------------- */
@@ -235,7 +273,7 @@
       updateLimits(set); updateReveals(set); markSaving(set);
       if (collapsesOnTap(set, e.target)) scheduleCollapse(set, 450);
     }
-    updateStop(); refresh();
+    updateStop(); applyRoute(); refresh();
   });
   form.addEventListener("input", function (e) {
     var set = e.target.closest(".qset");
@@ -279,24 +317,17 @@
       return;
     }
     nextBtn.setAttribute("aria-disabled", "true");
-    nextBtn.textContent = "Saving…";
+    nextBtn.textContent = say("Saving…");
     setTimeout(function () { nextBtn.disabled = true; }, 0);
   });
 
   /* ---- Start-up: restore state, collapse what is already answered -------- */
   sets.forEach(function (s) {
     updateLimits(s); updateReveals(s);
-    if (isComplete(s) && !s.classList.contains("has-error")) { collapse(s); q(s, ".qset-status").textContent = "Saved"; }
+    if (isComplete(s) && !s.classList.contains("has-error")) { collapse(s); q(s, ".qset-status").textContent = say("Saved"); }
   });
-  updateStop(); refresh();
-})();
-
-/* Landing timeline: a tap on a touch screen pauses or resumes it (a mouse pauses it by hovering). */
-(function () {
-  var wrap = document.querySelector(".tl-wrap");
-  if (!wrap) return;
-  wrap.addEventListener("pointerup", function (e) {
-    if (e.pointerType === "mouse" || e.target.closest("a")) return;
-    wrap.classList.toggle("is-paused");
+  typeParts.forEach(function (part) {
+    if (part.hidden) qa(part, "input, select, textarea").forEach(function (el) { el.disabled = true; });
   });
+  updateStop(); applyRoute(); refresh();
 })();

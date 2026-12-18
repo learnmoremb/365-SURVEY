@@ -1,12 +1,18 @@
-from datetime import datetime
+import re
+from datetime import date, datetime
+from pathlib import Path
 
 from django.contrib.auth.models import User
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from . import analytics as A
+from . import questions as Q
 from .models import Response
+from .language import TABLES
+from .ndebele import NDEBELE
+from .shona import SHONA
 
 
 def customer(ratings, b6=None, **extra):
@@ -172,3 +178,275 @@ class DashboardPageTests(TestCase):
         self.assertContains(res, "Quick fault repairs")
         csv = self.client.get(reverse("survey:dashboard_export")).content.decode("utf-8-sig")
         self.assertIn("Overall SSI (0-100),All,75.0,1", csv)
+
+
+def questionnaire_texts():
+    """Every English text from questions.py that a respondent sees."""
+    yield from (Q.INTRO, Q.CONSENT)
+    yield from (word for _, word in Q.SCALE)
+    for sec in Q.SECTIONS.values():
+        yield sec["title"]
+        if "intro" in sec:
+            yield sec["intro"]
+        for q in sec["questions"]:
+            yield from (q[k] for k in ("label", "help", "min_label", "max_label") if k in q)
+            yield from q.get("items", [])
+            yield from (title for title, _ in q.get("groups", []))
+            yield from (text for _, text in Q.all_options(q))
+            if q["type"] == "checkbox":
+                yield Q.checkbox_hint(q)
+
+
+class ShonaWordingTests(SimpleTestCase):
+    here = Path(__file__).parent
+
+    def assertTranslated(self, texts):
+        texts = list(texts)
+        for lang, (table, _, months) in TABLES.items():
+            self.assertEqual([x for x in texts if x not in table], [], lang)
+            self.assertEqual(len(months), 12, lang)
+
+    def test_languages_in_step(self):
+        self.assertEqual(list(NDEBELE), list(SHONA))
+        for lang in TABLES:
+            self.assertTrue((self.here / f"templates/survey/_privacy_{lang}.html").exists(), lang)
+
+    def test_questionnaire(self):
+        self.assertTranslated(questionnaire_texts())
+
+    def test_templates(self):
+        for path in (self.here / "templates").rglob("*.html"):
+            self.assertTranslated(re.findall(r'{% t "([^"]+)" %}', path.read_text()))
+
+    def test_error_messages(self):
+        for name in ("validation.py", "views.py"):
+            src = (self.here / name).read_text()
+            found = re.findall(r'errors\[[^\]]+\] = \(?"([^"]+)"', src)
+            self.assertTrue(found)
+            self.assertTranslated(found)
+        self.assertTranslated(["Select exactly 3.", "Select at least 1."])
+
+    def test_script(self):
+        src = (self.here / "static/survey/js/survey.js").read_text()
+        for lang, (_, script, _) in TABLES.items():
+            self.assertEqual(set(re.findall(r'say\("([^"]+)"', src)), set(script), lang)
+            for english, text in script.items():
+                self.assertEqual(set(re.findall(r"{\w+}", english)), set(re.findall(r"{\w+}", text)))
+
+
+@override_settings(SURVEY_CLOSES=date(2099, 1, 31))
+class LanguageSwitchTests(TestCase):
+    def test_consent_page_is_the_home_page(self):
+        self.assertContains(self.client.get("/"), 'id="start-form"')
+        self.assertRedirects(self.client.get("/start/"), "/")
+
+    def test_switch_and_return(self):
+        res = self.client.get(reverse("survey:language", args=["sn"]) + "?next=/")
+        self.assertRedirects(res, "/")
+        self.assertContains(self.client.get("/"), "Musati matanga")
+        self.client.get(reverse("survey:language", args=["nd"]))
+        self.assertContains(self.client.get("/"), "Lingakaqalisi")
+        self.client.get(reverse("survey:language", args=["en"]))
+        self.assertContains(self.client.get("/"), "Before you start")
+
+    def test_never_leaves_the_site(self):
+        for bad in ("https://example.com/", "//example.com/", "nowhere"):
+            res = self.client.get(reverse("survey:language", args=["sn"]), {"next": bad})
+            self.assertRedirects(res, reverse("survey:start"))
+
+    def test_every_page_renders_in_each_language(self):
+        for lang in TABLES:
+            self.client.cookies["zesa_lang"] = lang
+            for name in ("start", "privacy", "thanks", "ineligible"):
+                self.assertContains(self.client.get(reverse(f"survey:{name}")), f'<html lang="{lang}">')
+        self.assertContains(self.client.get(reverse("survey:privacy")), "Esikuthathayo")
+
+    def test_same_codes_and_answers_kept(self):
+        self.client.cookies["zesa_lang"] = "sn"
+        self.client.post("/", {"identity": "a@example.com", "consent": "yes"})
+        self.assertContains(self.client.get("/survey/A/"), "Mutengi wepamba")
+        self.client.post("/survey/A/save/", {"A1": "25-34", "A2": "Harare"})
+        self.client.get(reverse("survey:language", args=["en"]))
+        self.assertContains(self.client.get("/survey/A/"), 'value="25-34" checked')
+        self.client.get(reverse("survey:language", args=["sn"]))
+        self.assertContains(self.client.post("/survey/A/", {}), "Sarudzai mhinduro imwe chete.")
+        res = self.client.post("/survey/A/", fill("A", A4="domestic") | fill("B"))
+        self.assertRedirects(res, "/survey/E/")
+        self.assertEqual(self.client.session["answers"]["A"]["A4"], "domestic")
+        self.assertContains(self.client.get("/survey/A/"), "Kuvimbika kwemagetsi")
+
+
+def fill(letter, **override):
+    """A complete, valid POST for one part of the questionnaire."""
+    data = {}
+    for q in Q.SECTIONS[letter]["questions"]:
+        kind, qid = q["type"], q["id"]
+        if kind == "grid":
+            data.update({f"{qid}_{i}": "4" for i in range(1, len(q["items"]) + 1)})
+        elif kind == "linear":
+            data[qid] = str(q["max"])
+        elif kind == "checkbox":
+            data[qid] = [v for v, _ in Q.all_options(q)][: q.get("max") or 1]
+        elif kind in ("radio", "contact"):
+            data[qid] = next(v for v, _ in Q.all_options(q) if v not in ("under18", "other"))
+        elif kind == "depot":
+            data[qid] = "CBD"
+        else:
+            data[qid] = "Harare"
+    data.update(override)
+    return data
+
+
+class IdentityTests(SimpleTestCase):
+    def test_email_and_phone_forms(self):
+        from .views import normalise_identity as norm
+        self.assertEqual(norm(" Name@Example.com "), "name@example.com")
+        for same in ("0772 123 456", "772123456", "+263 772 123 456", "263772123456",
+                     "00263772123456", "+263 (0)772-123-456"):
+            self.assertEqual(norm(same), "+263772123456", same)
+        self.assertEqual(norm("+44 7700 900123"), "+447700900123")
+        for bad in ("", "name@", "12345", "0772 123", "hello"):
+            self.assertIsNone(norm(bad), bad)
+
+
+@override_settings(SURVEY_CLOSES=date(2099, 1, 31))
+class SamePageRoutingTests(TestCase):
+    def setUp(self):
+        self.client.post("/", {"identity": "0772 123 456", "consent": "yes"})
+
+    def test_phone_formats_are_one_person(self):
+        from .models import Participant
+        self.client.post("/", {"identity": "+263772123456", "consent": "yes"})
+        self.assertEqual(Participant.objects.count(), 1)
+        res = self.client.post("/", {"identity": "not a number", "consent": "yes"})
+        self.assertContains(res, "Enter a valid email address or mobile number")
+
+    def test_every_type_on_page_one(self):
+        page = self.client.get("/survey/A/").content.decode()
+        self.assertIn('data-segments="domestic business"', page)  # B
+        self.assertIn('data-segments="business"', page)           # C
+        self.assertIn('data-segments="stakeholder"', page)        # D
+        self.assertIn('data-segment="business"', page)            # on the A4 options
+        self.assertIn('id="type-wait"', page)
+        # The old part addresses lead back to page 1, and E waits for page 1.
+        for part in ("B", "C", "D", "E"):
+            self.assertRedirects(self.client.get(f"/survey/{part}/"), "/survey/A/")
+
+    def test_type_questions_are_required(self):
+        res = self.client.post("/survey/A/", fill("A", A4="mining") | fill("B"))
+        self.assertContains(res, "Rate every row")  # Part C left empty
+        res = self.client.post("/survey/A/", fill("A", A4="mining") | fill("B") | fill("C"))
+        self.assertRedirects(res, "/survey/E/")
+        self.assertEqual(sorted(self.client.session["answers"]), ["A", "B", "C"])
+
+    def test_changing_type_swaps_and_drops_answers(self):
+        self.client.post("/survey/A/", fill("A", A4="domestic") | fill("B"))
+        res = self.client.post("/survey/A/", fill("A", A4="media") | fill("B") | fill("D"))
+        self.assertRedirects(res, "/survey/E/")
+        self.assertEqual(sorted(self.client.session["answers"]), ["A", "D"])
+        # Autosave keeps drafts only for the type on show.
+        self.client.post("/survey/A/save/", fill("A", A4="domestic") | fill("B"))
+        self.assertIn("B", self.client.session["drafts"])
+        self.client.post("/survey/A/save/", fill("A", A4="regulator"))
+        self.assertNotIn("B", self.client.session["drafts"])
+
+    def test_full_response_saved(self):
+        self.client.post("/survey/A/", fill("A", A4="government") | fill("D"))
+        res = self.client.post("/survey/E/", fill("E", E7="no"))
+        self.assertRedirects(res, reverse("survey:thanks"))
+        r = Response.objects.get()
+        self.assertEqual((r.segment, r.respondent_type), ("stakeholder", "government"))
+        self.assertIn("D11", r.answers)
+        self.assertNotIn("B1_1", r.answers)
+
+
+class AdminLoginTests(TestCase):
+    def setUp(self):
+        User.objects.create_user("staff", password="pw-for-tests-only", is_staff=True)
+        self.login = {"username": "staff", "password": "pw-for-tests-only"}
+
+    def test_sign_in_goes_to_dashboard(self):
+        for url in ("/admin/login/", "/admin/login/?next=/admin/"):
+            res = self.client.post(url, self.login)
+            self.assertRedirects(res, reverse("survey:dashboard"), fetch_redirect_response=False)
+            self.client.logout()
+
+    def test_other_admin_pages_still_reached(self):
+        res = self.client.post("/admin/login/?next=/admin/survey/response/", self.login)
+        self.assertRedirects(res, "/admin/survey/response/", fetch_redirect_response=False)
+
+    def test_dashboard_link_on_admin(self):
+        self.client.post("/admin/login/", self.login)
+        self.assertContains(self.client.get("/admin/"), 'href="/dashboard/"')
+        # Any admin page this staff account may open (it has no model permissions).
+        self.assertContains(self.client.get("/admin/password_change/"), "Results dashboard")
+
+
+class ResponsePagesTests(TestCase):
+    def setUp(self):
+        answers = fill("A", A4="commercial", A4_other="") | fill("B") | fill("C", C7="other")
+        answers |= fill("E", E1="Quick fault repairs", E2="Tokens take too long")
+        answers["C7_other"] = "Borrowed a neighbour's generator"
+        answers["B1_2"] = "NA"
+        answers["B9_4"] = 9
+        self.r = Response.objects.create(segment="business", respondent_type="commercial", depot="Gweru Urban",
+                                         answers=answers, language="sn", duration_seconds=420)
+        Response.objects.create(segment="stakeholder", respondent_type="media", depot="CBD",
+                                answers=fill("A", A4="media") | fill("D") | fill("E", E1="Good updates"))
+        self.client.force_login(User.objects.create_user("staff", password="x", is_staff=True))
+
+    def test_staff_only(self):
+        self.client.logout()
+        for url in ("/dashboard/responses/", f"/dashboard/responses/{self.r.pk}/", "/dashboard/said/",
+                    "/dashboard/responses.csv"):
+            self.assertEqual(self.client.get(url).status_code, 302, url)
+
+    def test_list_and_filters(self):
+        res = self.client.get("/dashboard/responses/")
+        self.assertContains(res, "2 of 2 responses")
+        self.assertContains(res, "Tokens take too long")
+        self.assertContains(res, "ChiShona")
+        res = self.client.get("/dashboard/responses/?q=token")
+        self.assertContains(res, "1 of 2 responses")
+        res = self.client.get("/dashboard/responses/?segment=stakeholder&region=Harare+Region")
+        self.assertContains(res, "Good updates")
+        self.assertNotContains(res, "Tokens take too long")
+
+    def test_detail_reads_in_words(self):
+        res = self.client.get(f"/dashboard/responses/{self.r.pk}/")
+        self.assertContains(res, "Commercial")
+        self.assertContains(res, "Overall reliability of your electricity supply")
+        self.assertContains(res, "Not applicable / no experience")
+        self.assertContains(res, "Other: Borrowed a neighbour&#x27;s generator")
+        self.assertContains(res, "9 (on a scale of 0 = Not at all likely to 10 = Extremely likely)")
+        self.assertContains(res, "Answered in ChiShona")
+
+    def test_what_people_said(self):
+        res = self.client.get("/dashboard/said/")
+        self.assertContains(res, "Quick fault repairs")
+        self.assertContains(res, "Good updates")
+        self.assertContains(res, "Borrowed a neighbour")
+        self.assertContains(self.client.get("/dashboard/said/?language=en"), "Good updates")
+        self.assertNotContains(self.client.get("/dashboard/said/?language=en"), "Quick fault repairs")
+
+    def test_csv_one_row_per_response(self):
+        text = self.client.get("/dashboard/responses.csv").content.decode("utf-8-sig")
+        lines = text.strip().splitlines()
+        self.assertEqual(len(lines), 3)
+        self.assertIn("B1_1 Overall reliability of your electricity supply", lines[0])
+        self.assertIn("Tokens take too long", text)
+        self.assertIn("ChiShona", text)
+
+    def test_admin_links_to_readable_page(self):
+        self.client.force_login(User.objects.create_superuser("admin", password="x"))
+        self.assertContains(self.client.get("/admin/survey/response/"), f"/dashboard/responses/{self.r.pk}/")
+
+
+@override_settings(SURVEY_CLOSES=date(2099, 1, 31))
+class LanguageRecordedTests(TestCase):
+    def test_response_keeps_its_language(self):
+        self.client.cookies["zesa_lang"] = "nd"
+        self.client.post("/", {"identity": "b@example.com", "consent": "yes"})
+        self.client.post("/survey/A/", fill("A", A4="media") | fill("D"))
+        self.client.post("/survey/E/", fill("E", E7="no"))
+        self.assertEqual(Response.objects.get().language, "nd")

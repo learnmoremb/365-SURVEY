@@ -1,0 +1,30 @@
+# Production overlay: Caddy in front with automatic HTTPS (Let's Encrypt).
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Needs SITE_DOMAIN in .env, with its DNS A record pointing at this server,
+# and ports 80 and 443 open.
+services:
+  web:
+    environment:
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,${SITE_DOMAIN:?set it in .env}
+      DJANGO_CSRF_TRUSTED_ORIGINS: https://${SITE_DOMAIN}
+      DJANGO_SECURE_COOKIES: "true"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - web
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

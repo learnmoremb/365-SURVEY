@@ -79,6 +79,7 @@ def dashboard(request):
         "comments_improve": [] if f["sample"] else _comments(rows, "E2"),
         "export_query": query,
         "generated": timezone.localtime(),
+        "nav": "dashboard",
     })
 
 

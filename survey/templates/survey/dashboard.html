@@ -7,21 +7,7 @@
 <link rel="stylesheet" href="{% static 'survey/css/dashboard.css' %}?v={{ ASSET_VERSION }}">
 {% endblock %}
 
-{% block header %}
-<header class="site-header dash-header">
-  <a class="brand" href="{% url 'survey:dashboard' %}" style="flex-direction:row;align-items:center;gap:12px">
-    <img src="{% static 'survey/img/zesa-logo.png' %}" alt="ZESA">
-    <span style="display:flex;flex-direction:column">
-      <strong>Results dashboard</strong>
-      <span>{{ SURVEY_TITLE }}</span>
-    </span>
-  </a>
-  <nav class="dash-nav" aria-label="Dashboard">
-    <a href="{% url 'admin:index' %}">Admin</a>
-    <a href="{% url 'survey:landing' %}">Survey</a>
-  </nav>
-</header>
-{% endblock %}
+{% block header %}{% include "survey/_dash_header.html" %}{% endblock %}
 
 {% block content %}
 {% with h=r.headline q=r.quality %}
@@ -275,7 +261,7 @@
 
     {% if comments_keep or comments_improve %}
     <section class="dash-section" aria-labelledby="h-comments">
-      <h2 id="h-comments">Latest comments</h2>
+      <h2 id="h-comments">Latest comments <a class="h-link" href="{% url 'survey:said' %}">See everything people wrote →</a></h2>
       <div class="dash-grid g-1-1">
         <div class="card comments">
           <h3>Keep doing (E1)</h3>

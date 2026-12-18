@@ -1,0 +1,29 @@
+<form class="dash-filters" method="get" aria-label="Filters">
+  <label>Respondent type
+    <select name="segment">
+      <option value="">All</option>
+      {% for k, label in segment_choices %}<option value="{{ k }}"{% if f.segment == k %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Region
+    <select name="region">
+      <option value="">All regions</option>
+      {% for region in region_choices %}<option{% if f.region == region %} selected{% endif %}>{{ region }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Language
+    <select name="language">
+      <option value="">All languages</option>
+      {% for code, name in language_choices %}<option value="{{ code }}"{% if f.language == code %} selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="search">Search what people wrote
+    <input type="search" name="q" value="{{ f.q }}" placeholder="e.g. token, fault, Mutare">
+  </label>
+  {% if show_written %}
+  <label class="check"><input type="checkbox" name="written" value="1"{% if f.written %} checked{% endif %}> Only with comments</label>
+  {% endif %}
+  <button class="btn btn-primary btn-sm" type="submit">Apply</button>
+  {% if filtered %}<a class="btn btn-ghost btn-sm" href="{{ request.path }}">Clear</a>{% endif %}
+  <a class="btn btn-ghost btn-sm" href="{% url 'survey:responses_export' %}{% if query %}?{{ query }}{% endif %}">Download all answers (CSV)</a>
+</form>

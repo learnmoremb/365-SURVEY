@@ -1,0 +1,55 @@
+{% extends "survey/base.html" %}
+{% load static %}
+{% block title %}Response from {{ r.submitted_at|date:"j M Y" }}{% endblock %}
+{% block body_class %}dash-page{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'survey/css/dashboard.css' %}?v={{ ASSET_VERSION }}">{% endblock %}
+{% block header %}{% include "survey/_dash_header.html" %}{% endblock %}
+{% block content %}
+<div class="dash resp">
+  <p><a href="{% if back %}{{ back }}{% else %}{% url 'survey:responses' %}{% endif %}">← All responses</a></p>
+  <h1 class="dash-title">{{ type }}, {{ r.depot }}</h1>
+
+  <dl class="card resp-facts">
+    <div><dt>Submitted</dt><dd>{{ r.submitted_at|date:"j F Y, H:i" }}</dd></div>
+    <div><dt>Group</dt><dd>{{ segment }}</dd></div>
+    <div><dt>Region</dt><dd>{{ region|default:"–" }}</dd></div>
+    <div><dt>Answered in</dt><dd>{{ language }}</dd></div>
+    <div><dt>Time taken</dt><dd>{% if r.duration_seconds %}{% widthratio r.duration_seconds 60 1 %} min{% else %}–{% endif %}</dd></div>
+    <div><dt>On this device</dt><dd>Response {{ r.device_response_no }}{% if r.shared_device %} <span class="tag">shared device</span>{% endif %}</dd></div>
+  </dl>
+  {% if language != "English" %}
+  <p class="dash-notice">Answered in {{ language }}. Questions are shown in English; typed answers are shown as the respondent wrote them.</p>
+  {% endif %}
+
+  {% if contact %}
+  <section class="card resp-contact" aria-labelledby="h-contact">
+    <h2 id="h-contact">Asked to be contacted (E7)</h2>
+    <p>{% if contact.name %}{{ contact.name }} · {% endif %}{% if contact.phone %}{{ contact.phone }} · {% endif %}{{ contact.email }}</p>
+    <p class="muted">Use these details only to follow up on this feedback.</p>
+  </section>
+  {% endif %}
+
+  {% for part in parts %}
+  <section class="dash-section" aria-labelledby="part-{{ part.letter }}">
+    <h2 id="part-{{ part.letter }}">Part {{ part.letter }} · {{ part.title }}</h2>
+    <div class="card">
+      <dl class="qa">
+        {% for item in part.items %}
+        <div class="qa-item{% if item.long %} long{% endif %}">
+          <dt><span class="qid">{{ item.id }}</span> {{ item.label }}</dt>
+          {% if item.rows %}
+          <dd><ul class="qa-grid">
+            {% for row in item.rows %}<li><span>{{ row.label }}</span><span class="qa-rating"><span class="sum-chip {{ row.cls }}">{{ row.value }}</span> {{ row.word }}</span></li>{% endfor %}
+          </ul></dd>
+          {% else %}
+          <dd>{{ item.text|linebreaksbr }}</dd>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </dl>
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}{% endblock %}
