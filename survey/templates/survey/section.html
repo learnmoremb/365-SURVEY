@@ -21,6 +21,7 @@
     <header class="card section-head">
       <h1>{% t section.title %}</h1>
       {% if section.intro %}<p class="muted">{% t section.intro %}</p>{% endif %}
+      <p class="muted">{% t "You may skip any question you would rather not answer, except those marked *." %}</p>
       <div class="progress">
         <div class="progress-bar" aria-hidden="true"><span id="progress-fill"></span></div>
         <div class="progress-meta">

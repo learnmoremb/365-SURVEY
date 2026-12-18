@@ -41,10 +41,10 @@ class ScoringTests(TestCase):
         self.assertIsNone(A.to_score("NA"))
 
     def test_dimension_needs_half_the_items(self):
-        a = {"B1_1": "5", "B1_2": "5", "B1_3": "NA", "B1_4": "NA", "B1_5": "NA"}
-        self.assertIsNone(A.respondent_dimension(a, "B1"))  # 2 of 5
-        a["B1_3"] = "3"
-        self.assertAlmostEqual(A.respondent_dimension(a, "B1"), 250 / 3)  # 3 of 5
+        a = {"B4_1": "5", "B4_2": "NA", "B4_3": "NA"}       # B4_4 skipped
+        self.assertIsNone(A.respondent_dimension(a, "B4"))  # 1 of 4
+        a["B4_3"] = "3"
+        self.assertAlmostEqual(A.respondent_dimension(a, "B4"), 75)  # 2 of 4
 
     def test_missing_b6_weight_is_spread(self):
         weights = A.dimension_weights()
@@ -55,10 +55,9 @@ class ScoringTests(TestCase):
 
     def test_overall_ssi_and_supporting_measures(self):
         stake = {f"D1_10_{i}": "3" for i in range(1, 11)}
-        stake["D11"] = 10
         rows = [
-            row(customer("5", B9_1_1="5", B9_4=10)),
-            row(customer("4", B9_1_1="2", B9_4=3)),
+            row(customer("5", B9_1_1="5")),
+            row(customer("4", B9_1_1="2")),
             row(stake, segment="stakeholder", rtype="regulator"),
         ]
         r = A.build(rows)
@@ -68,8 +67,7 @@ class ScoringTests(TestCase):
         self.assertEqual(h["ssi"], 80.0)                  # 87.5 × 0.8 + 50 × 0.2
         self.assertEqual(h["ssi_band"]["label"], "Good")
         self.assertEqual(h["pct_satisfied"], 50.0)
-        self.assertEqual(h["nps_customers"]["score"], 0)  # one promoter, one detractor
-        self.assertEqual(h["nps_stakeholders"]["score"], 100)
+        self.assertNotIn("nps_customers", h)
 
     def test_bands(self):
         self.assertEqual(A.band_for(85)["label"], "Excellent")
@@ -92,11 +90,6 @@ class ExtraMeasureTests(TestCase):
     def test_margin_of_error_of_a_percentage(self):
         self.assertEqual(A.moe_pct(50, 400), 4.9)   # the textbook ±4.9 at n = 400
         self.assertIsNone(A.moe_pct(50, 1))
-
-    def test_nps_margin_of_error(self):
-        # 50 promoters and 50 detractors of 100: NPS 0, variance 1, so ±19.6.
-        self.assertEqual(A.moe_nps(50, 50, 100), 19.6)
-        self.assertEqual(A.nps([10] * 50 + [0] * 50)["moe"], 19.6)
 
     def test_ssi_margin_combines_both_groups(self):
         stake = lambda v: {f"D1_10_{i}": v for i in range(1, 11)}
@@ -142,13 +135,12 @@ class ExtraMeasureTests(TestCase):
 
 class DepotDetailTests(TestCase):
     def test_depot_popup_figures(self):
-        a = customer("5", B9_1_1="5", B9_4=10, E3=["fault_response", "billing"])
-        b = customer("1", B9_1_1="1", B9_4=0, E3=["fault_response"])
+        a = customer("5", B9_1_1="5", E3=["fault_response", "billing"])
+        b = customer("1", B9_1_1="1", E3=["fault_response"])
         d = next(x for x in A.build([row(a), row(b)])["depots"] if x["name"] == "CBD")
         self.assertEqual(d["segments"]["domestic"], 2)
         self.assertEqual(d["dims"][0]["key"], "B1")
         self.assertEqual(d["dims"][0]["value"], 50.0)
-        self.assertEqual(d["nps"], 0)
         self.assertEqual(d["priorities"][0]["pct"], 100.0)
 
 
@@ -172,7 +164,7 @@ class DashboardPageTests(TestCase):
 
     def test_live_and_csv(self):
         Response.objects.create(segment="domestic", respondent_type="domestic", depot="CBD",
-                                answers=customer("4", B9_1_1="4", B9_4=9, E1="Quick fault repairs"))
+                                answers=customer("4", B9_1_1="4", B1D="3-6h", E1="Quick fault repairs"))
         self.client.force_login(self.staff)
         res = self.client.get(reverse("survey:dashboard"))
         self.assertContains(res, "Quick fault repairs")
@@ -224,7 +216,7 @@ class ShonaWordingTests(SimpleTestCase):
             found = re.findall(r'errors\[[^\]]+\] = \(?"([^"]+)"', src)
             self.assertTrue(found)
             self.assertTranslated(found)
-        self.assertTranslated(["Select exactly 3.", "Select at least 1."])
+        self.assertTranslated(["Select up to 3."])
 
     def test_script(self):
         src = (self.here / "static/survey/js/survey.js").read_text()
@@ -265,7 +257,7 @@ class LanguageSwitchTests(TestCase):
         self.client.cookies["zesa_lang"] = "sn"
         self.client.post("/", {"identity": "a@example.com", "consent": "yes"})
         self.assertContains(self.client.get("/survey/A/"), "Mutengi wepamba")
-        self.client.post("/survey/A/save/", {"A1": "25-34", "A2": "Harare"})
+        self.client.post("/survey/A/save/", {"A1": "25-34", "A3": "CBD"})
         self.client.get(reverse("survey:language", args=["en"]))
         self.assertContains(self.client.get("/survey/A/"), 'value="25-34" checked')
         self.client.get(reverse("survey:language", args=["sn"]))
@@ -292,7 +284,7 @@ def fill(letter, **override):
         elif kind == "depot":
             data[qid] = "CBD"
         else:
-            data[qid] = "Harare"
+            data[qid] = "Sample answer"
     data.update(override)
     return data
 
@@ -332,12 +324,23 @@ class SamePageRoutingTests(TestCase):
         for part in ("B", "C", "D", "E"):
             self.assertRedirects(self.client.get(f"/survey/{part}/"), "/survey/A/")
 
-    def test_type_questions_are_required(self):
-        res = self.client.post("/survey/A/", fill("A", A4="mining") | fill("B"))
-        self.assertContains(res, "Rate every row")  # Part C left empty
-        res = self.client.post("/survey/A/", fill("A", A4="mining") | fill("B") | fill("C"))
+    def test_only_a4_is_required(self):
+        res = self.client.post("/survey/A/", {"A1": "25-34"})
+        self.assertContains(res, "Choose one option.")  # A4 decides what follows
+        # Everything else may be skipped, and skipped rows are simply not stored.
+        res = self.client.post("/survey/A/", {"A4": "mining", "B1_1": "4"})
         self.assertRedirects(res, "/survey/E/")
         self.assertEqual(sorted(self.client.session["answers"]), ["A", "B", "C"])
+        self.assertEqual(self.client.session["answers"]["B"], {"B1_1": "4"})
+        res = self.client.post("/survey/E/", {})
+        self.assertRedirects(res, reverse("survey:thanks"))
+        r = Response.objects.get()
+        self.assertEqual((r.segment, r.answers["B1_1"]), ("business", "4"))
+
+    def test_answers_given_must_be_valid(self):
+        self.client.post("/survey/A/", {"A4": "domestic"})
+        res = self.client.post("/survey/E/", {"E3": ["safety", "billing", "depots", "tariffs"]})
+        self.assertContains(res, "Select up to 3.")
 
     def test_changing_type_swaps_and_drops_answers(self):
         self.client.post("/survey/A/", fill("A", A4="domestic") | fill("B"))
@@ -356,7 +359,7 @@ class SamePageRoutingTests(TestCase):
         self.assertRedirects(res, reverse("survey:thanks"))
         r = Response.objects.get()
         self.assertEqual((r.segment, r.respondent_type), ("stakeholder", "government"))
-        self.assertIn("D11", r.answers)
+        self.assertIn("D1_10_10", r.answers)
         self.assertNotIn("B1_1", r.answers)
 
 
@@ -387,8 +390,7 @@ class ResponsePagesTests(TestCase):
         answers = fill("A", A4="commercial", A4_other="") | fill("B") | fill("C", C7="other")
         answers |= fill("E", E1="Quick fault repairs", E2="Tokens take too long")
         answers["C7_other"] = "Borrowed a neighbour's generator"
-        answers["B1_2"] = "NA"
-        answers["B9_4"] = 9
+        answers["B2_2"] = "NA"
         self.r = Response.objects.create(segment="business", respondent_type="commercial", depot="Gweru Urban",
                                          answers=answers, language="sn", duration_seconds=420)
         Response.objects.create(segment="stakeholder", respondent_type="media", depot="CBD",
@@ -418,7 +420,8 @@ class ResponsePagesTests(TestCase):
         self.assertContains(res, "Overall reliability of your electricity supply")
         self.assertContains(res, "Not applicable / no experience")
         self.assertContains(res, "Other: Borrowed a neighbour&#x27;s generator")
-        self.assertContains(res, "9 (on a scale of 0 = Not at all likely to 10 = Extremely likely)")
+        self.assertContains(res, "5 (on a scale of 1 = Far below to 5 = Far above)")
+        self.assertContains(res, "Up to 3 hours")
         self.assertContains(res, "Answered in ChiShona")
 
     def test_what_people_said(self):
@@ -450,3 +453,29 @@ class LanguageRecordedTests(TestCase):
         self.client.post("/survey/A/", fill("A", A4="media") | fill("D"))
         self.client.post("/survey/E/", fill("E", E7="no"))
         self.assertEqual(Response.objects.get().language, "nd")
+
+
+class TileCacheTests(TestCase):
+    def setUp(self):
+        self.client.force_login(User.objects.create_user("staff", password="x", is_staff=True))
+
+    def test_fetched_once_then_served_from_disk(self):
+        import tempfile
+        from unittest import mock
+        from . import tiles
+        with tempfile.TemporaryDirectory() as d, override_settings(MAP_TILE_CACHE_DIR=Path(d)), \
+                mock.patch.object(tiles, "_fetch", return_value=b"\x89PNG tile") as fetch:
+            url = reverse("survey:tile", args=[7, 74, 70])     # Harare
+            for _ in range(2):
+                res = self.client.get(url)
+                self.assertEqual(b"".join(res.streaming_content), b"\x89PNG tile")
+            self.assertEqual(fetch.call_count, 1)
+            self.assertIn("max-age", res["Cache-Control"])
+            # Outside Zimbabwe, or a zoom the map does not use: never fetched.
+            self.assertEqual(self.client.get(reverse("survey:tile", args=[7, 10, 10])).status_code, 404)
+            self.assertEqual(self.client.get(reverse("survey:tile", args=[2, 2, 2])).status_code, 404)
+            self.assertEqual(fetch.call_count, 1)
+
+    def test_staff_only(self):
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse("survey:tile", args=[7, 74, 70])).status_code, 302)

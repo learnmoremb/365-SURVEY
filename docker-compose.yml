@@ -23,6 +23,10 @@ services:
       POSTGRES_USER: survey
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
       POSTGRES_HOST: db
+      MAP_TILE_CACHE_DIR: /var/cache/zesa-tiles
+    volumes:
+      # Dashboard map tiles, kept between deploys.
+      - tiles:/var/cache/zesa-tiles
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/', timeout=4)"]
       interval: 30s
@@ -47,3 +51,4 @@ services:
 
 volumes:
   pgdata:
+  tiles:

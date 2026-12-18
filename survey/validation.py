@@ -2,7 +2,9 @@
 Server-side reading and checking of one section's answers.
 
 The browser checks the same rules as the respondent works, but the server is
-the authority: a section is accepted only when every question in it is filled.
+the authority. Respondents may skip any question except those marked
+"required" (A4, which decides the questions that follow); an answer that is
+given must still be valid.
 """
 from .questions import SCALE, all_options
 
@@ -19,73 +21,51 @@ def read_section(section, post):
     answers, errors = {}, {}
     for q in section["questions"]:
         qid, kind = q["id"], q["type"]
+        required = q.get("required", False)
 
         if kind == "radio":
             val = post.get(qid, "")
             valid = {v for v, _ in all_options(q)}
             if val not in valid:
-                errors[qid] = "Choose one option."
+                if required:
+                    errors[qid] = "Choose one option."
                 continue
             answers[qid] = val
             if q.get("other") == val:
-                other = _clean(post.get(f"{qid}_other"), 200)
-                if not other:
-                    errors[qid] = "Please specify."
-                answers[f"{qid}_other"] = other
+                answers[f"{qid}_other"] = _clean(post.get(f"{qid}_other"), 200)
 
         elif kind == "checkbox":
             valid = {v for v, _ in all_options(q)}
             vals = [v for v in post.getlist(qid) if v in valid]
-            lo, hi = q.get("min", 1), q.get("max")
-            if lo and hi and lo == hi and len(vals) != lo:
-                errors[qid] = f"Select exactly {lo}."
-            elif len(vals) < lo:
-                errors[qid] = f"Select at least {lo}."
-            elif hi and len(vals) > hi:
-                errors[qid] = f"Select no more than {hi}."
+            hi = q.get("max")
+            if hi and len(vals) > hi:
+                errors[qid] = f"Select up to {hi}."
             answers[qid] = vals
             if q.get("other") in vals:
-                other = _clean(post.get(f"{qid}_other"), 200)
-                if not other:
-                    errors[qid] = "Please specify “Other”."
-                answers[f"{qid}_other"] = other
-
-        elif kind == "dropdown":
-            val = _clean(post.get(qid), 120)
-            if not val:
-                errors[qid] = "Choose or type your town."
-            answers[qid] = val
+                answers[f"{qid}_other"] = _clean(post.get(f"{qid}_other"), 200)
 
         elif kind == "depot":
             val = _clean(post.get(qid), 120)
             if val == "__other__":
                 val = _clean(post.get(f"{qid}_other"), 120)
                 answers[f"{qid}_written"] = True
-            if not val:
-                errors[qid] = "Choose your depot or type it in."
             answers[qid] = val
 
         elif kind in ("short", "paragraph"):
-            val = _clean(post.get(qid))
-            if not val:
-                errors[qid] = "This question needs an answer."
-            answers[qid] = val
+            answers[qid] = _clean(post.get(qid))
 
         elif kind == "grid":
-            missing = 0
+            # Rows left blank are skipped; the index treats them like N/A.
             for i, _ in enumerate(q["items"], start=1):
                 key = f"{qid}_{i}"
                 val = post.get(key, "")
                 if val in SCALE_VALUES:
                     answers[key] = val
-                else:
-                    missing += 1
-            if missing:
-                errors[qid] = ("Rate every row (choose N/A where it does not apply)."
-                               if len(q["items"]) > 1 else "Choose one option.")
 
         elif kind == "linear":
             val = post.get(qid, "")
+            if not val:
+                continue
             if not (val.isdigit() and q["min"] <= int(val) <= q["max"]):
                 errors[qid] = "Choose a number on the scale."
             else:
@@ -94,7 +74,6 @@ def read_section(section, post):
         elif kind == "contact":
             val = post.get(qid, "")
             if val not in ("yes", "no"):
-                errors[qid] = "Choose Yes or No."
                 continue
             answers[qid] = val
             # Contact details are optional and are stored apart from the answers.

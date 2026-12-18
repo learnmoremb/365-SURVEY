@@ -202,7 +202,7 @@
     }
   }
 
-  /* ---- 100% stacked bars (rating mix, NPS, compared with last year) ---- */
+  /* ---- 100% stacked bars (rating mix, compared with last year) ---- */
   function stacks(el, rows, o) {
     o = o || {};
     rows = rows.filter(function (r) { return sum(r.parts, "value") > 0; });
@@ -387,7 +387,6 @@
     html += "<dl class='pop-stats'>" +
       "<div><dt>Responses</dt><dd>" + x.n + "</dd></div>" +
       "<div><dt>Satisfied (B9.1)</dt><dd>" + (x.pct_satisfied == null ? "–" : fmt(x.pct_satisfied, 0) + "%") + "</dd></div>" +
-      "<div><dt>NPS</dt><dd>" + (x.nps == null ? "–" : (x.nps > 0 ? "+" : "") + x.nps) + "</dd></div>" +
       "<div><dt>Stakeholder index</dt><dd>" + fmt(x.sri) + "</dd></div></dl>";
     if (segs) html += "<p class='pop-sub'>" + esc(segs) + "</p>";
     if (x.dims.some(function (d) { return d.value != null; })) {
@@ -412,12 +411,15 @@
     var box = document.createElement("div");
     box.className = "osm-map";
     el.appendChild(box);
-    depotMap = L.map(box, { scrollWheelZoom: false, minZoom: 5, zoomSnap: 0.25, zoomControl: false });
+    // Kept to the area the server caches tiles for (survey/tiles.py).
+    depotMap = L.map(box, { scrollWheelZoom: false, minZoom: 5, zoomSnap: 0.25, zoomControl: false,
+      maxBounds: [[-27, 19], [-11, 39]], maxBoundsViscosity: 1 });
     L.control.zoom({ position: "bottomleft" }).addTo(depotMap);   // keeps the top clear for popups
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    // Tiles come through the server, which caches them (survey/tiles.py).
+    var tiles = (el.getAttribute("data-tiles") || "").replace(/\/9\/8\/7\.png$/, "/{z}/{x}/{y}.png");
+    L.tileLayer(tiles, {
       maxZoom: 18,
-      // OpenStreetMap's tile policy needs a referrer; Django's default policy sends none cross-site.
-      referrerPolicy: "strict-origin-when-cross-origin",
+      bounds: [[-27, 19], [-11, 39]],
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(depotMap);
     depotMap.fitBounds([[-22.42, 25.24], [-15.61, 33.06]]);   // Zimbabwe
@@ -505,24 +507,18 @@
     b93: function (el) {
       stacks(el, [{ label: "", parts: DATA.overall.b93.map(function (i) { return { label: i.label, value: i.value, cls: i.cls }; }) }], { first: "Answer" });
     },
+    b1d: function (el) {
+      var short = { "0-3h": "≤ 3 h", "3-6h": "3–6 h", "6-12h": "6–12 h", "12-24h": "12–24 h", "1-2d": "1–2 d", "3-5d": "3–5 d", "5d+": "> 5 d" };
+      columns(el, opts(DATA.overall.b1d).map(function (i) { return { label: i.label, value: i.value, short: short[i.key] }; }));
+    },
     b92: function (el) { stacks(el, [{ label: "", parts: DATA.overall.b92 }], { first: "Answer" }); },
     map: function (el) { map(el, DATA.depots); },
     regions: function (el) {
       hbars(el, DATA.regions.map(function (g) { return { label: g.label, value: g.value, n: g.n, moe: g.moe, dot: bandCls(g.value) }; }),
         { max: 100, tip: scoreTip, head: ["Region", "Score (0–100)", "± 95%", "Responses"], extra: moeExtra });
     },
-    nps: function (el) {
-      var h = DATA.headline, rows = [];
-      if (h.nps_customers) rows.push({ label: "Customers (B9.4)", parts: h.nps_customers.parts, score: h.nps_customers.score, n: h.nps_customers.n });
-      if (h.nps_stakeholders) rows.push({ label: "Other stakeholders (D11)", parts: h.nps_stakeholders.parts, score: h.nps_stakeholders.score, n: h.nps_stakeholders.n });
-      stacks(el, rows, { first: "Group", label: true, score: function (r) { return "NPS " + (r.score > 0 ? "+" : "") + r.score + " · " + r.n + " answers"; } });
-    },
     "c-items": function (el) {
       hbars(el, DATA.business.items.map(scoreRow), { max: 100, tip: scoreTip, head: scoreHead, extra: scoreExtra });
-    },
-    c6: function (el) {
-      var short = { lt100: "< $100", "100-500": "$100–500", "501-2000": "$501–2k", gt2000: "> $2k", pnts: "Not said" };
-      columns(el, opts(DATA.business.c6).map(function (i) { return { label: i.label, value: i.value, short: short[i.key] }; }));
     },
     c7: function (el) {
       donut(el, opts(DATA.business.c7).map(function (i, n) { return { label: i.label, value: i.value, cls: CAT[n] }; }));
@@ -544,16 +540,6 @@
       hbars(el, rows.map(function (r) { return { label: r.label, value: r.pct, n: r.value }; }),
         { suffix: "%", digits: 0, head: ["Channel", "% of respondents", "Responses"], extra: function (r) { return [r.n]; },
           tip: function (r) { return fmt(r.value, 0) + "% · " + r.n + " respondents"; } });
-    },
-    e4: function (el) {
-      var cls = { clearly: "s5", somewhat: "s3", no: "s1" };
-      donut(el, opts(DATA.views.e4).map(function (i) { return { label: i.label, value: i.value, cls: cls[i.key] }; }));
-    },
-    e5: function (el) {
-      hbars(el, DATA.views.e5.items.map(function (i) {
-        return { label: i.label + (i.correct ? " (correct)" : ""), value: i.pct, n: i.value, cls: i.correct ? "s5" : "muted" };
-      }), { suffix: "%", digits: 0, head: ["Answer", "% of respondents", "Responses"], extra: function (r) { return [r.n]; },
-        tip: function (r) { return fmt(r.value, 0) + "% · " + r.n + " respondents"; } });
     },
     age: function (el) {
       columns(el, opts(DATA.profile.age).filter(function (i) { return i.key !== "under18"; }).map(function (i) {

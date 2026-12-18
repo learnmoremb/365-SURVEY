@@ -1,7 +1,7 @@
 from django.urls import path
 from django.views.generic import RedirectView
 
-from . import dashboard, responses, views
+from . import dashboard, responses, tiles, views
 
 app_name = "survey"
 
@@ -12,6 +12,7 @@ urlpatterns = [
     path("dashboard/responses/<uuid:pk>/", responses.response_detail, name="response"),
     path("dashboard/responses.csv", responses.export_responses, name="responses_export"),
     path("dashboard/said/", responses.said, name="said"),
+    path("dashboard/tiles/<int:z>/<int:x>/<int:y>.png", tiles.tile, name="tile"),
     # The survey opens on the consent page; /start/ stays for old links.
     path("", views.start, name="start"),
     path("start/", RedirectView.as_view(pattern_name="survey:start", query_string=True)),

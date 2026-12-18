@@ -94,11 +94,6 @@ def overall(answers):
     return None if v in (None, "NA") else int(v)
 
 
-def recommend(answers):
-    v = answers.get("B9_4", answers.get("D11"))
-    return None if v is None else int(v)
-
-
 def _filters(request):
     g = request.GET
     return {
@@ -126,7 +121,7 @@ def _matching(f):
             continue
         if f["q"]:
             needle = f["q"].lower()
-            haystack = " ".join([text for _, text in written] + [r.depot, a.get("A2", "")]).lower()
+            haystack = " ".join([text for _, text in written] + [r.depot]).lower()
             if needle not in haystack:
                 continue
         rows.append((r, written))
@@ -161,7 +156,6 @@ def response_list(request):
             "region": REGION_OF.get(r.depot, ""),
             "language": LANGUAGE_NAMES.get(r.language or "en"),
             "overall": overall(a),
-            "recommend": recommend(a),
             "keep": a.get("E1", ""),
             "improve": a.get("E2", ""),
         })

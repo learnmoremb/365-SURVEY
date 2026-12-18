@@ -1,11 +1,13 @@
 """
 The questionnaire, copied from "2026 Stakeholder Satisfaction Survey
-Questionnaire and Index Method". "[Company name]" is replaced with ZESA.
+Questionnaire and Index Method". "[Company name]" is replaced with ZESA Private Limited.
+
+Every question may be skipped except A4, which decides the questions that
+follow (questions marked "required").
 
 Question types (named after their Google Forms equivalents):
   radio      Multiple choice: exactly one option
-  checkbox   Checkboxes: `min` / `max` limits are enforced and shown
-  dropdown   Dropdown with a write-in fallback
+  checkbox   Checkboxes: a `max` limit is enforced and shown
   short      Short answer, one line
   paragraph  Paragraph, several lines
   grid       Multiple choice grid on the standard 1-5 + N/A scale
@@ -23,7 +25,7 @@ SCALE = [
 ]
 
 INTRO = (
-    "Thank you for taking part. ZESA (Private) Limited has gone 365 days without load shedding, "
+    "Thank you for taking part. ZESA Private Limited has gone 365 days without load shedding, "
     "and we want to know how we are doing on everything else. This survey takes "
     "about 8 minutes. Your answers are confidential and will be reported only in "
     "combined form. Taking part is voluntary, and your answers will not affect "
@@ -57,17 +59,6 @@ DEPOTS = [
                         "Beitbridge", "Turk Mine", "Hwange", "Binga", "Vic Falls",
                         "Lupane Sub Depot"]),
 ]
-
-# Suggestions for A2; anyone can still type their own town.
-TOWNS = sorted([
-    "Harare", "Bulawayo", "Chitungwiza", "Mutare", "Gweru", "Epworth", "Kwekwe",
-    "Kadoma", "Masvingo", "Chinhoyi", "Marondera", "Norton", "Chegutu", "Bindura",
-    "Ruwa", "Beitbridge", "Redcliff", "Victoria Falls", "Hwange", "Rusape",
-    "Chiredzi", "Kariba", "Karoi", "Chipinge", "Gokwe", "Shurugwi", "Zvishavane",
-    "Gwanda", "Plumtree", "Lupane", "Binga", "Nyanga", "Mutoko", "Mt Darwin",
-    "Murehwa", "Chivhu", "Mvuma", "Gutu", "Esigodini", "Filabusi", "Beatrice",
-    "Concession", "Mvurwi", "Centenary", "Mhangura", "Chimanimani", "Mashava",
-])
 
 # --- A4 options and the three respondent types ------------------------------
 CUSTOMER_TYPES = [
@@ -128,15 +119,13 @@ SECTIONS = {
                          ("35-44", "35–44"), ("45-54", "45–54"), ("55-64", "55–64"),
                          ("65+", "65 and over"), ("pnts", "Prefer not to say")],
              "stop": "under18"},
-            {"id": "A2", "type": "dropdown", "label": "City or town where you are located",
-             "help": "Choose from the list or type your town.", "suggest": TOWNS},
             {"id": "A3", "type": "depot",
              "label": "Which ZESA depot/service centre services you?",
              "help": "Choose from the list, or choose “Not listed” and type it in."},
             {"id": "A4", "type": "radio", "label": "Which best describes you?",
              "help": "Select one.",
              "groups": [("Customers", CUSTOMER_TYPES), ("Other stakeholders", STAKEHOLDER_TYPES)],
-             "other": "other", "route": True},
+             "other": "other", "route": True, "required": True},
         ],
     },
     "B": {
@@ -145,54 +134,45 @@ SECTIONS = {
         "intro": LAST_12,
         "questions": [
             {"id": "B1", "type": "grid", "label": "Supply reliability", "items": [
-                "Overall reliability of your electricity supply",
-                "How often power is interrupted (frequency)",
-                "How long interruptions last (duration)",
-                "Quality of supply, for example voltage dips, surges and flickering",
-                "How planned maintenance interruptions are managed"]},
+                "Overall reliability of your electricity supply"]},
+            {"id": "B1D", "type": "radio",
+             "label": "When your power goes off, how long does it usually stay off?",
+             "options": [("0-3h", "Up to 3 hours"), ("3-6h", "3–6 hours"),
+                         ("6-12h", "6–12 hours"), ("12-24h", "12–24 hours"),
+                         ("1-2d", "1–2 days"), ("3-5d", "3–5 days"),
+                         ("5d+", "More than 5 days")]},
             {"id": "B2", "type": "grid", "label": "Fault reporting and restoration", "items": [
                 "Ease of reporting a fault",
-                "Speed with which our team responded",
-                "Time taken to restore your power",
-                "Professionalism and courtesy of the technical crews",
-                "Whether we kept you updated until power was restored"]},
+                "Response time: how quickly we came and restored your power",
+                "Professionalism and courtesy of the technical crews"]},
             {"id": "B3", "type": "grid", "label": "Communication and information", "items": [
                 "Advance notice of planned outages",
                 "Information and updates about faults",
-                "Information that helps you tell load shedding from a fault",
-                "Clarity and accuracy of our messages",
-                "The channels we use (SMS, WhatsApp, radio, social media, website)"]},
+                "Clarity and accuracy of our messages"]},
             {"id": "B4", "type": "grid", "label": "Customer service and contact", "items": [
                 "Ease of contacting us (call centre, WhatsApp, social media, depot)",
-                "Courtesy and respect shown by staff",
                 "Staff knowledge and ability to help",
-                "Whether your issue was resolved the first time",
                 "Waiting times at our offices or on the phone",
                 "How we handled any complaint you made"]},
             {"id": "B5", "type": "grid", "label": "Billing, metering and payments", "items": [
                 "Accuracy of your bills, tokens or statements",
                 "How easy bills and statements are to understand",
-                "Convenience of paying or buying tokens",
-                "Reliability of your meter and token system",
-                "How we handled your billing or meter queries"]},
+                "Convenience of paying or buying tokens"]},
             {"id": "B6", "type": "grid", "label": "New connections and services",
              "help": "Answer only if you applied in the last 12 months; otherwise select N/A.",
              "na_all": True, "items": [
                 "Ease of the application process",
                 "Clarity of the quotation and requirements",
                 "Time taken to connect you",
-                "Meter installation, upgrade or relocation service",
                 "Progress updates during your application"]},
             {"id": "B7", "type": "grid", "label": "Safety and community", "items": [
                 "Safety of our network in your area (poles, lines, transformers)",
                 "Information and awareness on electrical safety",
-                "How we respond to dangerous situations such as fallen lines",
-                "Action against vandalism, theft and illegal connections"]},
+                "How we respond to dangerous situations such as fallen lines"]},
             {"id": "B8", "type": "grid", "label": "Value, trust and image", "items": [
                 "Value for money for the service you receive",
                 "Trust in ZESA to deliver what it promises",
-                "Honesty and transparency in how we communicate",
-                "How much we care about customers like you"]},
+                "Honesty and transparency in how we communicate"]},
             {"id": "B9_1", "type": "grid", "label": "Overall",
              "items": ["Overall, how satisfied are you with ZESA?"]},
             {"id": "B9_2", "type": "linear",
@@ -202,10 +182,6 @@ SECTIONS = {
              "inline": True,
              "options": [("much_worse", "Much worse"), ("worse", "Worse"), ("same", "The same"),
                          ("better", "Better"), ("much_better", "Much better")]},
-            {"id": "B9_4", "type": "linear",
-             "label": "How likely are you to recommend us to a friend or business associate?",
-             "min": 0, "max": 10, "min_label": "Not at all likely",
-             "max_label": "Extremely likely"},
         ],
     },
     "C": {
@@ -216,15 +192,10 @@ SECTIONS = {
         "questions": [
             {"id": "C1_5", "type": "grid", "label": "Your operations", "items": [
                 "Responsiveness of your account manager or dedicated contact (N/A if none)",
-                "Power quality for your equipment and processes",
+                "Power supply quality",
                 "Our handling of planned outages affecting your operations",
                 "Support for your energy projects, for example captive power and net metering (N/A if none)",
                 "Support during critical periods, such as the irrigation season or production peaks"]},
-            {"id": "C6", "type": "radio",
-             "label": "What did an hour without power cost your business over the past year?",
-             "options": [("lt100", "Under US$100"), ("100-500", "US$100–500"),
-                         ("501-2000", "US$501–2,000"), ("gt2000", "Over US$2,000"),
-                         ("pnts", "Prefer not to say")]},
             {"id": "C7", "type": "radio", "label": "How did you mainly deal with interruptions?",
              "options": [("generator", "Generator"), ("solar", "Solar or battery"),
                          ("reduced", "Reduced operations"), ("other", "Other (specify)")],
@@ -247,10 +218,6 @@ SECTIONS = {
                 "Our contribution to the community and the economy",
                 "Trust in ZESA to deliver what it promises",
                 "Overall, how satisfied are you with ZESA?"]},
-            {"id": "D11", "type": "linear",
-             "label": "How likely are you to recommend us as a partner or service provider?",
-             "min": 0, "max": 10, "min_label": "Not at all likely",
-             "max_label": "Extremely likely"},
         ],
     },
     "E": {
@@ -263,7 +230,7 @@ SECTIONS = {
              "label": "What is the one thing we must improve in 2027?"},
             {"id": "E3", "type": "checkbox",
              "label": "Which of these should be our top three priorities for 2027?",
-             "min": 3, "max": 3,
+             "max": 3,
              "options": [("fault_response", "Faster fault response"),
                          ("fault_comms", "Better fault communication"),
                          ("fewer_interruptions", "Fewer interruptions"),
@@ -276,19 +243,12 @@ SECTIONS = {
                          ("renewables", "Renewable and captive power support"),
                          ("other", "Other")],
              "other": "other"},
-            {"id": "E4", "type": "radio",
-             "label": "Do you know the difference between load shedding and a fault?",
-             "inline": True,
-             "options": [("clearly", "Yes, clearly"), ("somewhat", "Somewhat"), ("no", "No")]},
-            {"id": "E5", "type": "radio",
-             "label": "Your last interruption was a sudden outage after a storm, with no notice. Was it:",
-             "options": [("load_shedding", "Load shedding"), ("fault", "A fault"),
-                         ("maintenance", "Planned maintenance"), ("not_sure", "Not sure")]},
             {"id": "E6", "type": "checkbox",
              "label": "Which channels do you prefer for updates from us?",
-             "help": "Select all that apply.", "min": 1,
+             "help": "Select all that apply.",
              "options": [("sms", "SMS"), ("whatsapp", "WhatsApp"), ("radio", "Radio"),
-                         ("tv", "TV"), ("facebook", "Facebook"), ("x", "X"),
+                         ("tv", "TV"), ("newspapers", "Newspapers"), ("facebook", "Facebook"),
+                         ("x", "X"), ("tiktok", "TikTok"), ("linkedin", "LinkedIn"),
                          ("email", "Email"), ("website", "Website"),
                          ("community", "Community meetings")]},
             {"id": "E7", "type": "contact",

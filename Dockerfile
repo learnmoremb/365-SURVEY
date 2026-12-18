@@ -14,7 +14,8 @@ COPY survey ./survey
 
 # Static files are baked into the image; WhiteNoise serves them.
 RUN python manage.py collectstatic --noinput \
-    && useradd --system --no-create-home app
+    && useradd --system --no-create-home app \
+    && mkdir -p /var/cache/zesa-tiles && chown app /var/cache/zesa-tiles
 USER app
 
 EXPOSE 8000

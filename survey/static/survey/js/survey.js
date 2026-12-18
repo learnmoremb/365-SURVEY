@@ -1,6 +1,7 @@
 /* ZESA 2026 Stakeholder Satisfaction Survey — client-side behaviour.
    The server re-checks everything; this script makes the rules visible while
-   the respondent works, collapses answered sets and autosaves each one. */
+   the respondent works, collapses answered sets and autosaves each one.
+   Any question may be skipped except those marked data-required (A4). */
 (function () {
   "use strict";
 
@@ -47,6 +48,7 @@
 
   function q(el, sel) { return el.querySelector(sel); }
   function qa(el, sel) { return Array.prototype.slice.call(el.querySelectorAll(sel)); }
+  function required(set) { return set.hasAttribute("data-required"); }
   function checked(set) { return qa(set, ".q-body input:checked"); }
   function visible(set) { return set.style.display !== "none" && !set.closest("[hidden]"); }
   function labelOf(input) { var s = input.closest("label").querySelector("span:not(.mark):not(.num):not(.word)"); return s ? s.textContent.trim() : input.value; }
@@ -246,24 +248,23 @@
   function refresh() {
     var stop = stopSelected();
     var shown = sets.filter(visible);
-    var pageItems = 0, pageDone = 0, setsLeft = 0;
+    var pageItems = 0, pageDone = 0, requiredLeft = 0;
     shown.forEach(function (s) {
       var items = +s.dataset.items || 1, done = answeredItems(s), ok = isComplete(s);
       pageItems += items; pageDone += ok ? items : Math.min(done, items - 1);
       s.classList.toggle("answered", ok);
       if (ok) { s.classList.remove("has-error"); qa(s, ".grid-row.missing").forEach(function (r) { r.classList.remove("missing"); }); }
-      else setsLeft++;
+      else if (required(s)) requiredLeft++;
     });
     var pct = Math.min(100, Math.round(((itemsBefore + pageDone) / (itemsBefore + pageItems + itemsAfter || 1)) * 100));
     if (countEl) countEl.textContent = say("{done} of {total} questions answered on this page", { done: pageDone, total: pageItems });
     if (percentEl) percentEl.textContent = say("{pct}% of the survey complete", { pct: pct });
     if (fill) fill.style.width = pct + "%";
 
-    var ready = stop || setsLeft === 0;
+    var ready = stop || requiredLeft === 0;
     nextBtn.setAttribute("aria-disabled", ready ? "false" : "true");
     nextBtn.textContent = stop ? say("Close survey") : nextBtn.dataset.label;
-    var left = pageItems - pageDone;
-    remainingEl.textContent = ready ? "" : (left === 1 ? say("1 question left on this page") : say("{n} questions left on this page", { n: left }));
+    remainingEl.textContent = ready ? "" : (requiredLeft === 1 ? say("1 required question left on this page") : say("{n} required questions left on this page", { n: requiredLeft }));
   }
 
   /* ---- Events ------------------------------------------------------------- */
@@ -305,13 +306,12 @@
 
   form.addEventListener("submit", function (e) {
     if (stopSelected()) { nextBtn.setAttribute("aria-disabled", "true"); return; }
-    var missing = sets.filter(function (s) { return visible(s) && !isComplete(s); });
+    var missing = sets.filter(function (s) { return visible(s) && required(s) && !isComplete(s); });
     if (missing.length) {
       e.preventDefault();
       missing.forEach(function (s) {
         expand(s, false);
         s.classList.add("has-error");
-        qa(s, ".grid-row").forEach(function (r) { r.classList.toggle("missing", !r.querySelector("input:checked")); });
       });
       missing[0].scrollIntoView({ behavior: "smooth", block: "start" });
       return;

@@ -7,6 +7,7 @@ venv/
 # Local data: survey responses never go to git
 db.sqlite3
 db.sqlite3-journal
+tile-cache/
 *.sqlite3
 
 # Environment and secrets

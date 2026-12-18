@@ -130,5 +130,8 @@ SURVEY_MAX_RESPONSES_PER_DEVICE = int(env("SURVEY_MAX_RESPONSES_PER_DEVICE", "3"
 # guessing addresses. Keep it stable for the whole fieldwork period.
 SURVEY_EMAIL_PEPPER = env("SURVEY_EMAIL_PEPPER", SECRET_KEY)
 
+# Dashboard map tiles are fetched from OpenStreetMap once and kept here.
+MAP_TILE_CACHE_DIR = Path(env("MAP_TILE_CACHE_DIR", str(BASE_DIR / "tile-cache")))
+
 # Appended to CSS/JS links (?v=) so browsers fetch new files after a deploy.
-ASSET_VERSION = env("ASSET_VERSION", "15")
+ASSET_VERSION = env("ASSET_VERSION", "16")

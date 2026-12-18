@@ -78,5 +78,5 @@ def login_to_dashboard(request, extra_context=None):
 
 
 admin.site.login = login_to_dashboard
-admin.site.site_header = "ZESA (Private) Limited · Stakeholder Satisfaction Survey"
-admin.site.site_title = "ZESA (Private) Limited survey admin"
+admin.site.site_header = "ZESA Private Limited · Stakeholder Satisfaction Survey"
+admin.site.site_title = "ZESA Private Limited survey admin"

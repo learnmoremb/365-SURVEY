@@ -13,11 +13,12 @@ Step 4  A Customer Satisfaction Index per customer class; for other
 Step 5  Overall SSI = customer index x customer weight
                       + stakeholder index x stakeholder weight.
 
-Supporting measures: % satisfied (4 or 5) on B9.1, NPS from B9.4 (and D11),
-scores by dimension, customer class and depot, and the E3 priorities.
+Supporting measures: % satisfied (4 or 5) on B9.1, scores by dimension,
+customer class and depot, how long outages last (B1D) and the E3 priorities.
+Questions may be skipped: a skipped grid row counts like N/A.
 
 Also from the document:
-- Margins of error. Every index, % and NPS carries a 95% margin of error
+- Margins of error. Every index and % carries a 95% margin of error
   ("larger samples give narrower margins of error"), so small groups are read
   with care.
 - Derived importance. Step 3 suggests deriving the weights "from a regression
@@ -161,14 +162,6 @@ def moe_pct(p, n):
     return round(Z95 * 100 * sqrt(q * (1 - q) / n), 1)
 
 
-def moe_nps(pro, det, n):
-    """NPS is a difference of two shares from one sample (multinomial variance)."""
-    if n < 2:
-        return None
-    a, b = pro / n, det / n
-    return round(Z95 * 100 * sqrt(max(a + b - (a - b) ** 2, 0) / n), 1)
-
-
 # --- Derived importance (step 3) ---------------------------------------------
 def _pearson(xs, ys):
     if len(xs) < 3:
@@ -215,24 +208,6 @@ def pct_satisfied(ratings):
     return round(100 * sum(1 for r in vals if int(r) >= 4) / len(vals), 1)
 
 
-def nps(values):
-    vals = [int(v) for v in values if v not in (None, "")]
-    if not vals:
-        return None
-    pro = sum(1 for v in vals if v >= 9)
-    det = sum(1 for v in vals if v <= 6)
-    return {
-        "score": round(100 * (pro - det) / len(vals)),
-        "n": len(vals),
-        "moe": moe_nps(pro, det, len(vals)),
-        "parts": [
-            {"key": "detractors", "label": "Detractors (0–6)", "value": det, "cls": "s1"},
-            {"key": "passives", "label": "Passives (7–8)", "value": len(vals) - pro - det, "cls": "s3"},
-            {"key": "promoters", "label": "Promoters (9–10)", "value": pro, "cls": "s5"},
-        ],
-    }
-
-
 def rating_distribution(ratings):
     """Counts of 1-5 (N/A left out), coloured red → green like the survey."""
     c = Counter(r for r in ratings if r not in (None, "", "NA"))
@@ -269,17 +244,15 @@ def item_scores(rows, qid):
 
 
 def depot_detail(rows, cust_rows):
-    """What the map shows when a depot is clicked: who answered, B1-B8, NPS, E3."""
+    """What the map shows when a depot is clicked: who answered, B1-B8, E3."""
     seg = Counter(r["segment"] for r in rows)
     priorities = option_counts([r["answers"] for r in rows], "E3", multi=True)
     top = sorted((i for i in priorities["items"] if i["value"]), key=lambda i: -i["value"])[:3]
-    customer_nps = nps(r["answers"].get("B9_4") for r in cust_rows)
     return {
         "segments": {k: seg.get(k, 0) for k in Q.SEGMENTS},
         "dims": [{"key": qid, "label": label,
                   "value": _avg(respondent_dimension(r["answers"], qid) for r in cust_rows)}
                  for qid, label, _ in DIMENSIONS],
-        "nps": customer_nps["score"] if customer_nps else None,
         "priorities": [{"label": i["label"], "pct": i["pct"]} for i in top],
     }
 
@@ -407,10 +380,6 @@ def build(responses, duplicate_attempts=0, contact_requests=0, today=None):
     segments = [{"key": k, "label": v["label"], "value": seg_counts.get(k, 0)}
                 for k, v in Q.SEGMENTS.items()]
 
-    e5 = option_counts(all_answers, "E5")
-    for item in e5["items"]:
-        item["correct"] = item["key"] == "fault"
-
     b91 = [a.get("B9_1_1") for a in cust_answers]
     d10 = [a.get("D1_10_10") for a in stake_answers]
     business_answers = [r["answers"] for r in customers if r["segment"] == "business"]
@@ -430,8 +399,6 @@ def build(responses, duplicate_attempts=0, contact_requests=0, today=None):
             "stakeholder_moe": moe(stakeholder_se),
             "pct_satisfied": sat, "pct_satisfied_moe": moe_pct(sat, sat_n),
             "pct_satisfied_n": sat_n,
-            "nps_customers": nps(a.get("B9_4") for a in cust_answers),
-            "nps_stakeholders": nps(a.get("D11") for a in stake_answers),
             "weights": {"customers": w_cust, "stakeholders": w_stake},
             "class_weights_set": bool(class_weights),
             "n_customers": len(customers), "n_stakeholders": len(stakeholders),
@@ -455,11 +422,11 @@ def build(responses, duplicate_attempts=0, contact_requests=0, today=None):
                         [sum(1 for a in cust_answers if a.get("B9_2") == v) for v in range(1, 6)])],
             "b93": [{**i, "cls": cls} for i, cls in zip(
                 option_counts(cust_answers, "B9_3")["items"], ["s1", "s2", "s3", "s4", "s5"])],
+            "b1d": option_counts(cust_answers, "B1D"),
         },
         "business": {
             "n": len(business_answers),
             "items": item_scores(business_answers, "C1_5"),
-            "c6": option_counts(business_answers, "C6"),
             "c7": option_counts(business_answers, "C7"),
         },
         "stakeholders": {
@@ -471,8 +438,6 @@ def build(responses, duplicate_attempts=0, contact_requests=0, today=None):
         },
         "views": {
             "e3": option_counts(all_answers, "E3", multi=True),
-            "e4": option_counts(all_answers, "E4"),
-            "e5": e5,
             "e6": option_counts(all_answers, "E6", multi=True),
         },
         "profile": {

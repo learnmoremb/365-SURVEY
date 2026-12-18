@@ -35,8 +35,9 @@ def _pick(rng, weighted):
 PRIORITIES = [("fault_response", 30), ("fault_comms", 18), ("fewer_interruptions", 26),
               ("quality", 14), ("billing", 12), ("connections", 15), ("depots", 9),
               ("safety", 7), ("tariffs", 24), ("renewables", 10), ("other", 2)]
-CHANNELS = [("sms", 30), ("whatsapp", 34), ("radio", 14), ("tv", 8), ("facebook", 16),
-            ("x", 5), ("email", 9), ("website", 6), ("community", 7)]
+CHANNELS = [("sms", 30), ("whatsapp", 34), ("radio", 14), ("tv", 8), ("newspapers", 6),
+            ("facebook", 16), ("x", 5), ("tiktok", 7), ("linkedin", 3), ("email", 9),
+            ("website", 6), ("community", 7)]
 
 
 def _several(rng, weighted, k):
@@ -78,8 +79,10 @@ def responses(count=2400, start=None, days=30):
         segment = Q.segment_for(rtype)
         _, depot = rng.choices(depots, weights=depot_weight)[0]
         shift = tilt[depot] + CLASS_TILT.get(rtype, 0)
-        a = {"A1": _pick(rng, AGES), "A2": "", "A3": depot, "A4": rtype}
+        a = {"A1": _pick(rng, AGES), "A3": depot, "A4": rtype}
         if segment in ("domestic", "business"):
+            a["B1D"] = _pick(rng, [("0-3h", 34), ("3-6h", 24), ("6-12h", 16), ("12-24h", 11),
+                                   ("1-2d", 8), ("3-5d", 4), ("5d+", 3)])
             for qid in ("B1", "B2", "B3", "B4", "B5", "B7", "B8", "B9_1"):
                 _grid(rng, a, qid, LEAN[qid] + shift)
             _grid(rng, a, "B6", LEAN["B6"] + shift, na=0.7)
@@ -87,20 +90,14 @@ def responses(count=2400, start=None, days=30):
             a["B9_2"] = min(5, max(1, round(rng.gauss(overall - 0.2, 0.9))))
             a["B9_3"] = _pick(rng, [("much_worse", 4), ("worse", 8), ("same", 30),
                                     ("better", 40), ("much_better", 18)])
-            a["B9_4"] = min(10, max(0, round(rng.gauss(overall * 2 - 0.3, 2.1))))
         if segment == "business":
             _grid(rng, a, "C1_5", LEAN["C1_5"] + shift, na=0.15)
-            a["C6"] = _pick(rng, [("lt100", 25), ("100-500", 33), ("501-2000", 20),
-                                  ("gt2000", 12), ("pnts", 10)])
             a["C7"] = _pick(rng, [("generator", 45), ("solar", 30), ("reduced", 20), ("other", 5)])
         if segment == "stakeholder":
             _grid(rng, a, "D1_10", LEAN["D1_10"] + shift / 2, na=0.06)
-            a["D11"] = min(10, max(0, round(rng.gauss(7.2, 1.8))))
         a["E3"] = _several(rng, PRIORITIES, 3)
         if "other" in a["E3"]:
             a["E3_other"] = "Sample answer"
-        a["E4"] = _pick(rng, [("clearly", 55), ("somewhat", 33), ("no", 12)])
-        a["E5"] = _pick(rng, [("load_shedding", 22), ("fault", 54), ("maintenance", 6), ("not_sure", 18)])
         a["E6"] = _several(rng, CHANNELS, rng.randint(1, 3))
         a["E7"] = "yes" if rng.random() < 0.3 else "no"
         out.append({

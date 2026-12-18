@@ -30,7 +30,7 @@ DEVICE_RE = re.compile(r"^[0-9a-f]{32}$")
 PAGES = {"A": ["A", "B", "C", "D"], "E": ["E"]}
 STEP_OF = {"A": 1, "E": 2}
 TYPE_PARTS = ["B", "C", "D"]
-A4_VALUES = {v for v, _ in Q.all_options(Q.SECTIONS["A"]["questions"][3])}
+A4_VALUES = {v for v, _ in Q.all_options(next(q for q in Q.SECTIONS["A"]["questions"] if q["id"] == "A4"))}
 
 # Zimbabwe mobile numbers: 07X XXX XXXX, 7X XXX XXXX, 263 7X…, +263 7X…, 00263 7X…
 PHONE_CHARS = re.compile(r"[\s().-]")

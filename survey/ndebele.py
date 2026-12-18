@@ -8,7 +8,6 @@ Choices made throughout:
 * The respectful plural (lina/-lu) for the respondent; the rating scale answers
   in the first person ("Ngenelisekile").
 * "load shedding", "depot", "SMS" and similar words stay as people say them.
-  "Fault" is given with a short gloss that does not hint at the answer to E5.
 * \\u00ad is a soft hyphen: invisible, but lets a long word break in the narrow
   rating columns.
 """
@@ -19,8 +18,8 @@ MONTHS = ["Zibandlela", "Nhlolanja", "Mbimbitho", "Mabasa", "Nkwenkwezi", "Nhlan
 NDEBELE = {
     '2026 Stakeholder Satisfaction Survey':
         'Uhlolo Lokweneliseka Kwabaphathelene le-ZESA 2026',
-    'Thank you for taking part. ZESA (Private) Limited has gone 365 days without load shedding, and we want to know how we are doing on everything else. This survey takes about 8 minutes. Your answers are confidential and will be reported only in combined form. Taking part is voluntary, and your answers will not affect your supply or account. Results will shape our priorities in 2027. The survey closes on 31 January 2027.':
-        'Siyabonga ngokuphathiseka kwenu. I-ZESA (Private) Limited isiqede insuku ezingama-365 kungela i-load shedding, njalo sifuna ukwazi ukuthi senza njani kwezinye inhlelo zethu. Lolu hlolo luthatha imizuzwa engaba ngu-8. Izimpendulo zenu zigcinwa ziyimfihlo, njalo zizabikwa zihlanganiswe lezabanye. Ukuphathiseka kungokuzikhethela kwenu, njalo impendulo zenu kaziyikuphazamisa amagetsi enu loba i-account yenu. Okuzaphuma kuzasinceda ukukhetha esizakuqakathekisa ngo-2027. Uhlolo luzavalwa ngomhla ka-31 Zibandlela 2027.',
+    'Thank you for taking part. ZESA Private Limited has gone 365 days without load shedding, and we want to know how we are doing on everything else. This survey takes about 8 minutes. Your answers are confidential and will be reported only in combined form. Taking part is voluntary, and your answers will not affect your supply or account. Results will shape our priorities in 2027. The survey closes on 31 January 2027.':
+        'Siyabonga ngokuphathiseka kwenu. I-ZESA Private Limited isiqede insuku ezingama-365 kungela i-load shedding, njalo sifuna ukwazi ukuthi senza njani kwezinye inhlelo zethu. Lolu hlolo luthatha imizuzwa engaba ngu-8. Izimpendulo zenu zigcinwa ziyimfihlo, njalo zizabikwa zihlanganiswe lezabanye. Ukuphathiseka kungokuzikhethela kwenu, njalo impendulo zenu kaziyikuphazamisa amagetsi enu loba i-account yenu. Okuzaphuma kuzasinceda ukukhetha esizakuqakathekisa ngo-2027. Uhlolo luzavalwa ngomhla ka-31 Zibandlela 2027.',
     'I agree to take part and for my answers to be used for this purpose, in line with applicable data protection law.':
         'Ngiyavuma ukuphathiseka lokuthi izimpendulo zami zisebenziswe ngale njongo, kulandelwa umthetho wokuvikelwa kolwazi lwabantu.',
     'Very dissatisfied':
@@ -57,10 +56,6 @@ NDEBELE = {
         '65 kusiya phezulu',
     'Prefer not to say':
         'Kangithandi ukutsho',
-    'City or town where you are located':
-        'Idolobho elikulo',
-    'Choose from the list or type your town.':
-        'Khethani kumbe libhale idolobho lenu.',
     'Which ZESA depot/service centre services you?':
         'Yiyiphi i-depot kumbe indawo yokusiza ye-ZESA elincedisayo?',
     'Choose from the list, or choose “Not listed” and type it in.':
@@ -105,48 +100,44 @@ NDEBELE = {
         'Ukuthembeka kwamagetsi',
     'Overall reliability of your electricity supply':
         'Ukuthembeka kwamagetsi enu jikelele',
-    'How often power is interrupted (frequency)':
-        'Ukuthi amagetsi acima kangaki',
-    'How long interruptions last (duration)':
-        'Ukuthi amagetsi athatha isikhathi esingakanani engakabuyi',
-    'Quality of supply, for example voltage dips, surges and flickering':
-        'Ubuhle bamagetsi, isibonelo ukwehla kumbe ukukhuphuka kwamandla awo, lokuphazima kwezibane',
-    'How planned maintenance interruptions are managed':
-        'Indlela esiphatha ngayo ukucinywa kwamagetsi okuhleliweyo ngesikhathi sokulungisa',
+    'When your power goes off, how long does it usually stay off?':
+        'Nxa amagetsi enu ecima, ajwayele ukuthatha isikhathi esingakanani engakabuyi?',
+    'Up to 3 hours':
+        'Kuze kube ngamahola angu-3',
+    '3–6 hours':
+        'Amahola angu-3–6',
+    '6–12 hours':
+        'Amahola angu-6–12',
+    '12–24 hours':
+        'Amahola angu-12–24',
+    '1–2 days':
+        'Insuku ezingu-1–2',
+    '3–5 days':
+        'Insuku ezingu-3–5',
+    'More than 5 days':
+        'Okwedlula insuku ezingu-5',
     'Fault reporting and restoration':
         'Ukubika ama-fault lokubuyiselwa kwamagetsi',
     'Ease of reporting a fault':
         'Ubulula bokubika i-fault',
-    'Speed with which our team responded':
-        'Ukuphangisa kwabasebenzi bethu ukufika',
-    'Time taken to restore your power':
-        'Isikhathi esasithatha ukubuyisela amagetsi enu',
+    'Response time: how quickly we came and restored your power':
+        'Isikhathi sokuphendula: ukuphangisa kwethu ukufika lokubuyisela amagetsi enu',
     'Professionalism and courtesy of the technical crews':
         'Ubungcitshi lenhlonipho yabasebenzi abalungisa amagetsi',
-    'Whether we kept you updated until power was restored':
-        'Ukuthi sasilazisa okwakusenzeka kwaze kwabuya amagetsi',
     'Communication and information':
         'Ukukhulumisana lolwazi',
     'Advance notice of planned outages':
         'Ukulazisa kusesekhona isikhathi mayelana lokucinywa kwamagetsi okuhleliweyo',
     'Information and updates about faults':
         'Ulwazi lezindaba esilinika zona mayelana lama-fault',
-    'Information that helps you tell load shedding from a fault':
-        'Ulwazi olulinceda ukwahlukanisa i-load shedding le-fault',
     'Clarity and accuracy of our messages':
         'Ukucaca lobuqotho bemilayezo yethu',
-    'The channels we use (SMS, WhatsApp, radio, social media, website)':
-        'Izindlela esizisebenzisayo (SMS, WhatsApp, irediyo, social media, iwebhusayithi)',
     'Customer service and contact':
         'Ukusizwa kwabathengi lokuthintana lathi',
     'Ease of contacting us (call centre, WhatsApp, social media, depot)':
         'Ubulula bokuthintana lathi (call centre, WhatsApp, social media, depot)',
-    'Courtesy and respect shown by staff':
-        'Imikhuba emihle lenhlonipho yabasebenzi bethu',
     'Staff knowledge and ability to help':
         'Ulwazi lwabasebenzi lokukwazi kwabo ukulisiza',
-    'Whether your issue was resolved the first time':
-        'Ukuthi inkinga yenu yalungiswa ngokokuqala nxa liyibika',
     'Waiting times at our offices or on the phone':
         'Isikhathi elilinda ngaso emahofisini ethu kumbe ocingweni',
     'How we handled any complaint you made':
@@ -159,10 +150,6 @@ NDEBELE = {
         'Ubulula bokuzwisisa amabhili lama-statement',
     'Convenience of paying or buying tokens':
         'Ubulula bokubhadala kumbe ukuthenga ama-token',
-    'Reliability of your meter and token system':
-        'Ukuthembeka kwemitha yenu lohlelo lwama-token',
-    'How we handled your billing or meter queries':
-        'Indlela esaphatha ngayo imibuzo yenu mayelana lamabhili kumbe imitha',
     'New connections and services':
         'Ukufakelwa amagetsi amatsha lolunye usizo',
     'Answer only if you applied in the last 12 months; otherwise select N/A.':
@@ -173,8 +160,6 @@ NDEBELE = {
         'Ukucaca kwe-quotation lalokho okudingekayo',
     'Time taken to connect you':
         'Isikhathi esasithatha ukulifakela amagetsi',
-    'Meter installation, upgrade or relocation service':
-        'Umsebenzi wokufaka, ukuntshintsha kumbe ukususa imitha',
     'Progress updates during your application':
         'Ukulazisa ukuthi isicelo senu sesifike ngaphi',
     'Safety and community':
@@ -185,8 +170,6 @@ NDEBELE = {
         'Imfundiso lolwazi mayelana lokuzivikela engozini zamagetsi',
     'How we respond to dangerous situations such as fallen lines':
         'Indlela esisabela ngayo ezingozini ezinjengezintambo zamagetsi eziwileyo',
-    'Action against vandalism, theft and illegal connections':
-        'Amanyathelo esiwathathayo ekonakaliseni lekwebeni kwezakhiwo, lokuxhunywa kwamagetsi okungekho emthethweni',
     'Value, trust and image':
         'Ukufaneleka kwentengo, ukuthembeka lesithunzi sethu',
     'Value for money for the service you receive':
@@ -195,8 +178,6 @@ NDEBELE = {
         'Ukuthemba ukuthi i-ZESA yenza lokho ekuthembisayo',
     'Honesty and transparency in how we communicate':
         'Ukukhuluma kwethu iqiniso lokwenza izinto obala',
-    'How much we care about customers like you':
-        'Ukukhathalela kwethu abathengi abanjengani',
     'Overall':
         'Jikelele',
     'Overall, how satisfied are you with ZESA?':
@@ -219,12 +200,6 @@ NDEBELE = {
         'Ungcono',
     'Much better':
         'Ungcono kakhulu',
-    'How likely are you to recommend us to a friend or business associate?':
-        'Lingancoma yini kumngane kumbe elenza laye ibhizinesi ukuthi asebenze lathi?',
-    'Not at all likely':
-        'Hatshi lakancane',
-    'Extremely likely':
-        'Yebo, kakhulu',
     'Additional questions for business, industrial, mining and agricultural customers':
         'Eminye imibuzo yabathengi bamabhizinesi, izimboni, izimayini lezolimo',
     'Use the standard scale for items 1 to 5.':
@@ -233,24 +208,14 @@ NDEBELE = {
         'Ukusebenza kwebhizinesi lenu',
     'Responsiveness of your account manager or dedicated contact (N/A if none)':
         'Ukuphangisa ukulisabela kwe-account manager kumbe umuntu okhethelwe ukulisiza (N/A nxa engekho)',
-    'Power quality for your equipment and processes':
-        'Ubuhle bamagetsi asebenziswa yimitshini lemisebenzi yenu',
+    'Power supply quality':
+        'Ubuhle bamagetsi esililethela wona',
     'Our handling of planned outages affecting your operations':
         'Indlela esiphatha ngayo ukucinywa kwamagetsi okuhleliweyo okuphazamisa umsebenzi wenu',
     'Support for your energy projects, for example captive power and net metering (N/A if none)':
         'Ukusekelwa kwezinhlelo zenu zamagetsi, isibonelo ukuzenzela amagetsi le-net metering (N/A nxa kungekho)',
     'Support during critical periods, such as the irrigation season or production peaks':
         'Ukusekelwa ngezikhathi eziqakathekileyo, ezinjengesikhathi sokuchelela kumbe sokukhiqiza okunengi',
-    'What did an hour without power cost your business over the past year?':
-        'Emnyakeni odlulileyo, ihola elilodwa kungelamagetsi lalilahlekisela ibhizinesi lenu imali engakanani?',
-    'Under US$100':
-        'Ngaphansi kwe-US$100',
-    'US$100–500':
-        'US$100–500',
-    'US$501–2,000':
-        'US$501–2,000',
-    'Over US$2,000':
-        'Ngaphezu kwe-US$2,000',
     'How did you mainly deal with interruptions?':
         'Yiyiphi indlela enkulu elaliyisebenzisa nxa amagetsi ecimile?',
     'Generator':
@@ -281,8 +246,6 @@ NDEBELE = {
         'Ubulula bokusebenza lathi, isibonelo ekuthengeni impahla, ekubhadaleni, ekutholeni ulwazi lemihlanganweni',
     'Our contribution to the community and the economy':
         'Esikunikela emphakathini lakumnotho welizwe',
-    'How likely are you to recommend us as a partner or service provider?':
-        'Lingancoma yini kwabanye ukuthi basebenze lathi kumbe basizwe yithi?',
     'Your views':
         'Imibono yenu',
     'What is the one thing we do well that we should keep doing?':
@@ -313,24 +276,8 @@ NDEBELE = {
         'Ukusekelwa kwamagetsi elanga lawokuzenzela',
     'Other':
         'Okunye',
-    'Do you know the difference between load shedding and a fault?':
-        'Liyawazi umehluko phakathi kwe-load shedding le-fault?',
-    'Yes, clearly':
-        'Yebo, ngokucacileyo',
-    'Somewhat':
-        'Kancane',
     'No':
         'Hatshi',
-    'Your last interruption was a sudden outage after a storm, with no notice. Was it:':
-        'Ake sithi amagetsi enu avele acima ngemva kwesiphepho, kungelasaziso. Kwakuyi:',
-    'Load shedding':
-        'Load shedding',
-    'A fault':
-        'Fault (ukonakala kwamagetsi)',
-    'Planned maintenance':
-        'Umsebenzi wokulungisa ohleliweyo',
-    'Not sure':
-        'Kangilaqiniso',
     'Which channels do you prefer for updates from us?':
         'Lithanda ukuthola izindaba zethu ngaziphi izindlela?',
     'Select all that apply.':
@@ -343,10 +290,16 @@ NDEBELE = {
         'Irediyo',
     'TV':
         'TV',
+    'Newspapers':
+        'Amaphephandaba',
     'Facebook':
         'Facebook',
     'X':
         'X',
+    'TikTok':
+        'TikTok',
+    'LinkedIn':
+        'LinkedIn',
     'Email':
         'Email',
     'Website':
@@ -367,6 +320,8 @@ NDEBELE = {
         'siphelile',
     'Standard scale':
         'Isilinganiso',
+    'You may skip any question you would rather not answer, except those marked *.':
+        'Lingatshiya loba yiwuphi umbuzo elingafuni ukuwuphendula, ngaphandle kwalabo abalophawu *.',
     'Some questions still need an answer. They are marked below.':
         'Kulemibuzo engakaphendulwa. Itshengisiwe ngezansi.',
     'Choose an answer to “Which best describes you?” and the questions for you will appear below.':
@@ -397,8 +352,6 @@ NDEBELE = {
         'I-depot kumbe indawo yokusiza',
     'Type your depot or service centre':
         'Bhalani i-depot kumbe indawo yokusiza yenu',
-    'Start typing your city or town':
-        'Qalani ukubhala idolobho lenu',
     'Your answer':
         'Impendulo yenu',
     'I did not apply in the last 12 months – mark all N/A':
@@ -407,26 +360,12 @@ NDEBELE = {
         'Lolu hlolo ngolwabantu abaleminyaka eli-18 kusiya phezulu. Siyabonga ngokuba lesifiso; nxa likhetha “Valani uhlolo” luzaphelela lapha.',
     'Choose one option.':
         'Khethani impendulo eyodwa.',
-    'Please specify.':
-        'Chazani.',
-    'Please specify “Other”.':
-        'Chazani ukuthi “Okunye” kuyini.',
-    'Select exactly 3.':
-        'Khethani ezintathu kuphela.',
-    'Select at least 1.':
-        'Khethani okukodwa loba ngaphezulu.',
-    'Choose or type your town.':
-        'Khethani kumbe libhale idolobho lenu.',
-    'Choose your depot or type it in.':
-        'Khethani i-depot yenu kumbe liyibhale.',
     'This question needs an answer.':
         'Lumbuzo udinga impendulo.',
-    'Rate every row (choose N/A where it does not apply).':
-        'Phendulani umugqa ngamunye (khethani N/A lapho okungaliphathi khona).',
+    'Select up to 3.':
+        'Khethani okungadluli kokuthathu.',
     'Choose a number on the scale.':
         'Khethani inombolo esilinganisweni.',
-    'Choose Yes or No.':
-        'Khethani Yebo kumbe Hatshi.',
     'Enter a valid email address or mobile number, for example name@example.com or 0772 123 456.':
         'Bhalani i-email kumbe inombolo yefoni eqondileyo, isibonelo ibizo@example.com kumbe 0772 123 456.',
     'Tick the box to agree before you start.':
@@ -486,6 +425,8 @@ NDEBELE_JS = {
     '{done} of {total} questions answered on this page': 'Imibuzo ephendulweyo {done} kweyi-{total} kuleli khasi',
     '{pct}% of the survey complete': 'Seliqede {pct}% yohlolo',
     'Close survey': 'Valani uhlolo',
-    '1 question left on this page': 'Kusele umbuzo o-1 kuleli khasi',
-    '{n} questions left on this page': 'Kusele imibuzo engu-{n} kuleli khasi',
+    '1 required question left on this page':
+        'Kusele umbuzo o-1 okumele uphendulwe kulelikhasi',
+    '{n} required questions left on this page':
+        'Kusele imibuzo engu-{n} okumele iphendulwe kulelikhasi',
 }

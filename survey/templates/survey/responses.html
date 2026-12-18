@@ -19,7 +19,6 @@
       <thead><tr>
         <th scope="col">Submitted</th><th scope="col">Respondent</th><th scope="col">Depot</th>
         <th scope="col" title="Overall satisfaction, 1 to 5 (B9.1 or D1.10)">Overall</th>
-        <th scope="col" title="Likelihood to recommend, 0 to 10 (B9.4 or D11)">Recommend</th>
         <th scope="col">Keep doing (E1)</th><th scope="col">Improve in 2027 (E2)</th><th scope="col"><span class="sr-only">Open</span></th>
       </tr></thead>
       <tbody>
@@ -29,13 +28,12 @@
           <td>{{ row.type }}<br><span class="muted">{{ row.segment }}</span></td>
           <td>{{ row.r.depot }}<br><span class="muted">{{ row.region }}</span></td>
           <td>{% if row.overall %}<span class="sum-chip s{{ row.overall }}">{{ row.overall }}</span>{% else %}<span class="muted">–</span>{% endif %}</td>
-          <td>{% if row.recommend is not None %}{{ row.recommend }}{% else %}<span class="muted">–</span>{% endif %}</td>
           <td class="said">{{ row.keep|truncatechars:140 }}</td>
           <td class="said">{{ row.improve|truncatechars:140 }}</td>
           <td><a class="btn btn-ghost btn-sm" href="{% url 'survey:response' row.r.pk %}?back={{ request.get_full_path|urlencode }}">View</a></td>
         </tr>
       {% empty %}
-        <tr><td colspan="8">No responses match these filters.</td></tr>
+        <tr><td colspan="7">No responses match these filters.</td></tr>
       {% endfor %}
       </tbody>
     </table>

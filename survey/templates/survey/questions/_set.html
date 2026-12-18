@@ -1,10 +1,10 @@
 {% load survey_tags %}{# One question set: heading and help sit outside the card; the card collapses once answered. #}
 <section class="qset{% if q.error %} has-error{% endif %}" id="set-{{ q.id }}" data-qid="{{ q.id }}"
-         data-type="{% if q.type == 'paragraph' or q.type == 'dropdown' or q.type == 'short' %}text{% elif q.type == 'linear' or q.type == 'contact' %}radio{% else %}{{ q.type }}{% endif %}"
-         {% if q.stop %}data-stop="{{ q.stop }}"{% endif %}{% if q.min %} data-min="{{ q.min }}"{% endif %}{% if q.max %} data-max="{{ q.max }}"{% endif %}
+         data-type="{% if q.type == 'paragraph' or q.type == 'short' %}text{% elif q.type == 'linear' or q.type == 'contact' %}radio{% else %}{{ q.type }}{% endif %}"
+         {% if q.stop %}data-stop="{{ q.stop }}"{% endif %}{% if q.required %} data-required{% endif %}{% if q.min %} data-min="{{ q.min }}"{% endif %}{% if q.max %} data-max="{{ q.max }}"{% endif %}
          data-items="{% if q.type == 'grid' %}{{ q.rows|length }}{% else %}1{% endif %}">
   <div class="qset-head">
-    <h2 class="qset-title" id="{{ q.id }}-title"><span class="qn">{{ q.n }}</span><span class="qt">{{ q.label }}<span class="req" aria-hidden="true">*</span></span></h2>
+    <h2 class="qset-title" id="{{ q.id }}-title"><span class="qn">{{ q.n }}</span><span class="qt">{{ q.label }}{% if q.required %}<span class="req" aria-hidden="true">*</span>{% endif %}</span></h2>
     <span class="qset-status" aria-live="polite"></span>
   </div>
   {% if q.type == "checkbox" %}

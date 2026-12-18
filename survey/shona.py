@@ -9,7 +9,6 @@ Choices made throughout:
 * The respectful plural (imi/-nyu) for the respondent; the rating scale answers
   in the first person ("Ndakagutsikana").
 * "load shedding", "depot", "SMS" and similar words stay as people say them.
-  "Fault" is given with a short gloss that does not hint at the answer to E5.
 * \\u00ad is a soft hyphen: invisible, but lets a long word break in the narrow
   rating columns.
 """
@@ -21,13 +20,13 @@ SHONA = {
     # --- Title, introduction, consent ---------------------------------------
     "2026 Stakeholder Satisfaction Survey":
         "Ongororo Yekugutsikana Kwevanodyidzana neZESA 2026",
-    "Thank you for taking part. ZESA (Private) Limited has gone 365 days without load shedding, "
+    "Thank you for taking part. ZESA Private Limited has gone 365 days without load shedding, "
     "and we want to know how we are doing on everything else. This survey takes "
     "about 8 minutes. Your answers are confidential and will be reported only in "
     "combined form. Taking part is voluntary, and your answers will not affect "
     "your supply or account. Results will shape our priorities in 2027. The "
     "survey closes on 31 January 2027.":
-        "Tinokutendai nekutora chikamu. ZESA (Private) Limited yapedza mazuva 365 pasina load shedding, "
+        "Tinokutendai nekutora chikamu. ZESA Private Limited yapedza mazuva 365 pasina load shedding, "
         "uye tinoda kuziva kuti tiri kuita sei pane zvimwe zvese. Ongororo iyi inotora "
         "maminitsi anenge 8. Mhinduro dzenyu dzichachengetwa dziri pakavanzika, uye "
         "dzichashumwa chete dzakabatanidzwa nedzevamwe. Kutora chikamu isarudzo yenyu, "
@@ -55,9 +54,6 @@ SHONA = {
     "18–24": "18–24", "25–34": "25–34", "35–44": "35–44", "45–54": "45–54", "55–64": "55–64",
     "65 and over": "65 zvichikwira",
     "Prefer not to say": "Handidi kutaura",
-    "City or town where you are located": "Guta kana taundi ramuri",
-    "Choose from the list or type your town.":
-        "Sarudzai pane zvakanyorwa kana kuti nyorai taundi renyu.",
     "Which ZESA depot/service centre services you?":
         "Ndeipi depot kana nzvimbo yebatsiro yeZESA inokushandirai?",
     "Choose from the list, or choose “Not listed” and type it in.":
@@ -87,36 +83,37 @@ SHONA = {
         "Shandisai chiyero chiri pasi apa.",
     "Supply reliability": "Kuvimbika kwemagetsi",
     "Overall reliability of your electricity supply": "Kuvimbika kwemagetsi enyu pane zvese",
-    "How often power is interrupted (frequency)": "Kuti magetsi anoenda kakawanda zvakadii",
-    "How long interruptions last (duration)": "Kuti magetsi anotora nguva yakareba sei asati adzoka",
-    "Quality of supply, for example voltage dips, surges and flickering":
-        "Kunaka kwemagetsi acho, semuenzaniso kuderera kana kukwira kwesimba rawo, uye kubwaira kwemarambi",
-    "How planned maintenance interruptions are managed":
-        "Mafambisirwo atinoita kudzimwa kwemagetsi kwakarongwa kana pachigadziriswa",
+    "When your power goes off, how long does it usually stay off?":
+        "Kana magetsi enyu aenda, anowanzotora nguva yakareba sei asati adzoka?",
+    "Up to 3 hours":
+        "Kusvika maawa 3",
+    "3–6 hours":
+        "Maawa 3–6",
+    "6–12 hours":
+        "Maawa 6–12",
+    "12–24 hours":
+        "Maawa 12–24",
+    "1–2 days":
+        "Mazuva 1–2",
+    "3–5 days":
+        "Mazuva 3–5",
+    "More than 5 days":
+        "Kupfuura mazuva 5",
     "Fault reporting and restoration": "Kumhan'ara mafault nekudzoswa kwemagetsi",
     "Ease of reporting a fault": "Kureruka kwekumhan'ara fault",
-    "Speed with which our team responded": "Kukurumidza kwakaita vashandi vedu kuuya",
-    "Time taken to restore your power": "Nguva yatakatora kudzosa magetsi enyu",
+    "Response time: how quickly we came and restored your power":
+        "Nguva yekupindura: kukurumidza kwatakaita kuuya nekudzosa magetsi enyu",
     "Professionalism and courtesy of the technical crews":
         "Hunyanzvi netsika dzevashandi vanogadzira magetsi",
-    "Whether we kept you updated until power was restored":
-        "Kukuzivisai kwataiita zvaiitika kusvika magetsi adzoka",
     "Communication and information": "Kutaurirana uye mashoko",
     "Advance notice of planned outages":
         "Kukuzivisai nguva ichiripo nezvekudzimwa kwemagetsi kwakarongwa",
     "Information and updates about faults": "Mashoko atinokupai nezvemafault uye pafambira basa",
-    "Information that helps you tell load shedding from a fault":
-        "Mashoko anokubatsirai kusiyanisa load shedding nefault",
     "Clarity and accuracy of our messages": "Kujeka uye chokwadi chemashoko edu",
-    "The channels we use (SMS, WhatsApp, radio, social media, website)":
-        "Nzira dzatinoshandisa (SMS, WhatsApp, redhiyo, social media, webhusaiti)",
     "Customer service and contact": "Kubatsirwa kwevatengi nekutibata",
     "Ease of contacting us (call centre, WhatsApp, social media, depot)":
         "Kureruka kwekutibata (call centre, WhatsApp, social media, depot)",
-    "Courtesy and respect shown by staff": "Tsika neruremekedzo zvevashandi vedu",
     "Staff knowledge and ability to help": "Ruzivo rwevashandi uye kugona kwavo kukubatsirai",
-    "Whether your issue was resolved the first time":
-        "Kugadziriswa kwedambudziko renyu pamakangotaura kekutanga",
     "Waiting times at our offices or on the phone":
         "Nguva yamunomirira pamahofisi edu kana panhare",
     "How we handled any complaint you made": "Mabatiro atakaita zvichemo zvenyu",
@@ -126,17 +123,12 @@ SHONA = {
     "How easy bills and statements are to understand":
         "Kureruka kwekunzwisisa mabhiri nemasitatimendi",
     "Convenience of paying or buying tokens": "Kureruka kwekubhadhara kana kutenga matokeni",
-    "Reliability of your meter and token system": "Kuvimbika kwemita yenyu nehurongwa hwematokeni",
-    "How we handled your billing or meter queries":
-        "Mabatiro atakaita mibvunzo yenyu nezvemabhiri kana mita",
     "New connections and services": "Kuiswa kwemagetsi matsva nemamwe mabasa",
     "Answer only if you applied in the last 12 months; otherwise select N/A.":
         "Pindurai chete kana makanyorera mumwedzi 12 yapfuura; kana musina, sarudzai N/A.",
     "Ease of the application process": "Kureruka kwekunyorera",
     "Clarity of the quotation and requirements": "Kujeka kwekotesheni nezvinodiwa",
     "Time taken to connect you": "Nguva yatakatora kukuisirai magetsi",
-    "Meter installation, upgrade or relocation service":
-        "Basa rekuisa, kuvandudza kana kutamisa mita",
     "Progress updates during your application":
         "Kukuzivisai kuti chikumbiro chenyu chasvika papi",
     "Safety and community": "Kuchengetedzeka nenharaunda",
@@ -146,15 +138,12 @@ SHONA = {
         "Dzidziso nemashoko ekuchengetedzeka panyaya dzemagetsi",
     "How we respond to dangerous situations such as fallen lines":
         "Matorero atinoita matanho panjodzi dzakadai sewaya dzemagetsi dzadonha",
-    "Action against vandalism, theft and illegal connections":
-        "Matanho atinotora pakuparadzwa nekubiwa kwezvivakwa, uye kubatanidzwa kwemagetsi zvisiri pamutemo",
     "Value, trust and image": "Kukosha, kuvimbika nechimiro chedu",
     "Value for money for the service you receive":
         "Kuenderana kwebasa ramunowana nemari yamunobhadhara",
     "Trust in ZESA to deliver what it promises": "Kuvimba kuti ZESA inoita zvainovimbisa",
     "Honesty and transparency in how we communicate":
         "Kutaura kwatinoita chokwadi uye pachena",
-    "How much we care about customers like you": "Hanya yatinayo nevatengi vakaita semi",
     "Overall": "Pane zvese",
     "Overall, how satisfied are you with ZESA?":
         "Kana mukatarisa zvese, makagutsikana zvakadii neZESA?",
@@ -168,10 +157,6 @@ SHONA = {
     "The same": "Harina kuchinja",
     "Better": "Riri nani",
     "Much better": "Riri nani zvikuru",
-    "How likely are you to recommend us to a friend or business associate?":
-        "Mungakurudzira here shamwari kana wamunoita naye bhizinesi kuti ashande nesu?",
-    "Not at all likely": "Kwete zvachose",
-    "Extremely likely": "Hongu, zvikuru",
 
     # --- Part C ---------------------------------------------------------------
     "Additional questions for business, industrial, mining and agricultural customers":
@@ -181,20 +166,14 @@ SHONA = {
     "Your operations": "Mashandiro ebhizinesi renyu",
     "Responsiveness of your account manager or dedicated contact (N/A if none)":
         "Kukurumidza kukupindurai kweaccount manager kana munhu akatarwa kukubatsirai (N/A kana asipo)",
-    "Power quality for your equipment and processes":
-        "Kunaka kwemagetsi anoshandiswa nemichina nemabasa enyu",
+    "Power supply quality":
+        "Kunaka kwemagetsi atinokupai",
     "Our handling of planned outages affecting your operations":
         "Mafambisirwo atinoita kudzimwa kwemagetsi kwakarongwa kunokanganisa basa renyu",
     "Support for your energy projects, for example captive power and net metering (N/A if none)":
         "Rutsigiro pazvirongwa zvenyu zvemagetsi, semuenzaniso kuzvigadzirira magetsi nenet metering (N/A kana pasina)",
     "Support during critical periods, such as the irrigation season or production peaks":
         "Rutsigiro panguva dzakakosha, dzakadai senguva yekudiridza kana yekugadzira zvakawanda",
-    "What did an hour without power cost your business over the past year?":
-        "Mugore rapfuura, awa imwe isina magetsi yaidyira bhizinesi renyu marii?",
-    "Under US$100": "Pasi peUS$100",
-    "US$100–500": "US$100–500",
-    "US$501–2,000": "US$501–2,000",
-    "Over US$2,000": "Kupfuura US$2,000",
     "How did you mainly deal with interruptions?":
         "Ndeipi nzira huru yamaishandisa kana magetsi aenda?",
     "Generator": "Jenareta",
@@ -221,8 +200,6 @@ SHONA = {
         "Kureruka kwekushanda nesu, semuenzaniso pakutenga zvinhu, kubhadhara, kuwana mashoko nemisangano",
     "Our contribution to the community and the economy":
         "Zvatinobatsira nazvo nharaunda neupfumi hwenyika",
-    "How likely are you to recommend us as a partner or service provider?":
-        "Mungakurudzira here vamwe kuti vashande nesu kana kuti vabatsirwe nesu?",
 
     # --- Part E ---------------------------------------------------------------
     "Your views": "Maonero enyu",
@@ -244,23 +221,14 @@ SHONA = {
     "Renewable and captive power support":
         "Rutsigiro rwemagetsi ezuva nemamwe asingaperi, uye ekuzvigadzirira",
     "Other": "Zvimwe",
-    "Do you know the difference between load shedding and a fault?":
-        "Munoziva here musiyano uri pakati peload shedding nefault?",
-    "Yes, clearly": "Hongu, zvakajeka",
-    "Somewhat": "Zvishoma",
     "No": "Kwete",
-    "Your last interruption was a sudden outage after a storm, with no notice. Was it:":
-        "Ngatiti magetsi enyu akangoerekana aenda mushure memvura ine mheni nemhepo, "
-        "pasina kuziviswa. Zvaiva:",
-    "Load shedding": "Load shedding",
-    "A fault": "Fault (kukanganisika kwemagetsi)",
-    "Planned maintenance": "Basa rekugadzirisa rakarongwa",
-    "Not sure": "Handina chokwadi",
     "Which channels do you prefer for updates from us?":
         "Munoda kuwana mashoko edu nenzira dzipi?",
     "Select all that apply.": "Sarudzai zvese zvinokuenderai.",
     "SMS": "SMS", "WhatsApp": "WhatsApp", "Radio": "Redhiyo", "TV": "TV",
-    "Facebook": "Facebook", "X": "X", "Email": "Email", "Website": "Webhusaiti",
+    "Newspapers": "Mapepanhau",
+    "Facebook": "Facebook", "X": "X", "TikTok": "TikTok", "LinkedIn": "LinkedIn",
+    "Email": "Email", "Website": "Webhusaiti",
     "Community meetings": "Misangano yenharaunda",
     "May we contact you about your feedback?":
         "Tingakubatai here nezvemaonero amatipa?",
@@ -273,10 +241,12 @@ SHONA = {
     "Step": "Danho",
     "done": "rapera",
     "Standard scale": "Chiyero",
+    "You may skip any question you would rather not answer, except those marked *.":
+        "Munogona kusiya mubvunzo upi zvawo wamusingadi kupindura, kunze kweine chiratidzo *.",
     "Some questions still need an answer. They are marked below.":
         "Pane mibvunzo isati yapindurwa. Yaratidzwa pasi apa.",
-    'Choose an answer to “Which best describes you?” and the questions for you will appear below.':
-        'Sarudzai mhinduro pamubvunzo unoti “Ndezvipi zvinokutsanangurai zvakanyanya?”, mibvunzo yenyu igobva yabuda pasi apa.',
+    "Choose an answer to “Which best describes you?” and the questions for you will appear below.":
+        "Sarudzai mhinduro pamubvunzo unoti “Ndezvipi zvinokutsanangurai zvakanyanya?”, mibvunzo yenyu igobva yabuda pasi apa.",
     "Back": "Dzokerai",
     "Next": "Enderai mberi",
     "Submit survey": "Tumirai mhinduro",
@@ -291,7 +261,6 @@ SHONA = {
     "Not listed – I'll type it in": "Haipo pano – ndichainyora",
     "Depot or service centre": "Depot kana nzvimbo yebatsiro",
     "Type your depot or service centre": "Nyorai depot kana nzvimbo yebatsiro yenyu",
-    "Start typing your city or town": "Tangai kunyora guta kana taundi renyu",
     "Your answer": "Mhinduro yenyu",
     "I did not apply in the last 12 months – mark all N/A":
         "Handina kunyorera mumwedzi 12 yapfuura – isai N/A pane zvese",
@@ -301,19 +270,12 @@ SHONA = {
 
     # --- Messages when an answer is missing ------------------------------------
     "Choose one option.": "Sarudzai mhinduro imwe chete.",
-    "Please specify.": "Nyorai kuti chii.",
-    "Please specify “Other”.": "Nyorai kuti “Zvimwe” zvacho chii.",
-    "Select exactly 3.": "Sarudzai zvitatu chete.",
-    "Select at least 1.": "Sarudzai chimwe chete kana zvinopfuura.",
-    "Choose or type your town.": "Sarudzai kana kunyora taundi renyu.",
-    "Choose your depot or type it in.": "Sarudzai depot yenyu kana kuinyora.",
     "This question needs an answer.": "Mubvunzo uyu unoda mhinduro.",
-    "Rate every row (choose N/A where it does not apply).":
-        "Pindurai mutsara wega wega (sarudzai N/A pane zvisingakubatii).",
+    "Select up to 3.":
+        "Sarudzai zvisingapfuuri zvitatu.",
     "Choose a number on the scale.": "Sarudzai nhamba pachiyero.",
-    "Choose Yes or No.": "Sarudzai Hongu kana Kwete.",
-    'Enter a valid email address or mobile number, for example name@example.com or 0772 123 456.':
-        'Nyorai email kana nhamba yenhare yakarurama, semuenzaniso zita@example.com kana 0772 123 456.',
+    "Enter a valid email address or mobile number, for example name@example.com or 0772 123 456.":
+        "Nyorai email kana nhamba yenhare yakarurama, semuenzaniso zita@example.com kana 0772 123 456.",
     "Tick the box to agree before you start.": "Isai chiratidzo mubhokisi kuti mabvuma musati matanga.",
 
     # --- Other pages --------------------------------------------------------------
@@ -323,8 +285,8 @@ SHONA = {
     "Privacy and data use": "Kuchengetedzwa nekushandiswa kwemashoko enyu",
     "Start survey": "Tangai ongororo",
     "Before you start": "Musati matanga",
-    'Email address or mobile number':
-        'Email kana nhamba yenhare',
+    "Email address or mobile number":
+        "Email kana nhamba yenhare",
     "Used only to make sure each person answers once. It is not stored with your answers.":
         "Inongoshandiswa kuona kuti munhu mumwe nemumwe apindura kamwe chete. Haichengetwi pamwe nemhinduro dzenyu.",
     "Consent:": "Mvumo:",
@@ -339,8 +301,8 @@ SHONA = {
     "The most responses allowed from this device have already been received. If you have not taken part yet, please use another device.":
         "Mhinduro dzinobvumirwa kubva pafoni kana kombiyuta ino dzatokwana. Kana musati matora "
         "chikamu, ndapota shandisai imwe foni kana kombiyuta.",
-    'We have already received a response for this email address or mobile number. We use one response per person. Thank you for your time.':
-        'Takatogamuchira mhinduro kubva paemail kana nhamba yenhare iyi. Munhu mumwe nemumwe anopindura kamwe chete. Tinotenda nenguva yenyu.',
+    "We have already received a response for this email address or mobile number. We use one response per person. Thank you for your time.":
+        "Takatogamuchira mhinduro kubva paemail kana nhamba yenhare iyi. Munhu mumwe nemumwe anopindura kamwe chete. Tinotenda nenguva yenyu.",
     "Survey closed": "Ongororo yavharwa",
     "The survey has closed.": "Ongororo yavharwa.",
     "Thank you for your interest.": "Tinotenda nekufarira kwenyu.",
@@ -358,6 +320,8 @@ SHONA_JS = {
     "{done} of {total} questions answered on this page": "Mapindura mibvunzo {done} pa{total} papeji ino",
     "{pct}% of the survey complete": "Mapedza {pct}% yeongororo",
     "Close survey": "Vharai ongororo",
-    "1 question left on this page": "Kwasara mubvunzo 1 papeji ino",
-    "{n} questions left on this page": "Kwasara mibvunzo {n} papeji ino",
+    "1 required question left on this page":
+        "Kwasara mubvunzo 1 unofanira kupindurwa papeji ino",
+    "{n} required questions left on this page":
+        "Kwasara mibvunzo {n} inofanira kupindurwa papeji ino",
 }

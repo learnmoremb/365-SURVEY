@@ -85,12 +85,6 @@
           <span class="kpi-value">{% if h.pct_satisfied is not None %}{{ h.pct_satisfied|floatformat:0 }}<small>%</small>{% else %}–{% endif %}</span>
           <span class="kpi-note">{% if h.pct_satisfied_moe is not None %}±{{ h.pct_satisfied_moe|floatformat:0 }} pts · {% endif %}Rated 4 or 5, of {{ h.pct_satisfied_n }}</span>
         </div>
-        <div class="card kpi">
-          <span class="kpi-label">Net Promoter Score</span>
-          <span class="kpi-value">{% if h.nps_customers %}{% if h.nps_customers.score > 0 %}+{% endif %}{{ h.nps_customers.score }}{% else %}–{% endif %}</span>
-          {% if h.nps_customers %}<span class="kpi-split" aria-hidden="true">{% for p in h.nps_customers.parts %}<i class="{{ p.cls }}" style="flex:{{ p.value }}"></i>{% endfor %}</span>{% endif %}
-          <span class="kpi-note">Customers (B9.4){% if h.nps_customers.moe is not None %} ±{{ h.nps_customers.moe|floatformat:0 }}{% endif %}{% if h.nps_stakeholders %} · stakeholders (D11) {% if h.nps_stakeholders.score > 0 %}+{% endif %}{{ h.nps_stakeholders.score }}{% endif %}</span>
-        </div>
       </div>
       <ul class="band-key" aria-label="What the score means">
         {% for b in r.bands %}<li><i class="dot {{ b.cls }}"></i>{{ b.range }} {{ b.label }}</li>{% endfor %}
@@ -110,15 +104,6 @@
           <div class="chart" data-chart="segments"></div>
         </figure>
       </div>
-    </section>
-
-    <!-- 5. Loyalty ---------------------------------------------------------- -->
-    <section class="dash-section" aria-labelledby="h-nps">
-      <h2 id="h-nps">Net Promoter Score</h2>
-      <figure class="card chart-card">
-        <figcaption><strong>Would recommend ZESA</strong><span>NPS = % promoters (9–10) minus % detractors (0–6)</span></figcaption>
-        <div class="chart" data-chart="nps"></div>
-      </figure>
     </section>
   </div>
 
@@ -147,6 +132,10 @@
           <figcaption><strong>Customer Satisfaction Index by class</strong><span>0–100, by A4 answer</span></figcaption>
           <div class="chart" data-chart="classes"></div>
         </figure>
+        <figure class="card chart-card">
+          <figcaption><strong>How long outages usually last (B1D)</strong><span>Customers' answers</span></figcaption>
+          <div class="chart" data-chart="b1d"></div>
+        </figure>
         <figure class="card chart-card span-all">
           <figcaption><strong>Overall</strong><span>Share of each answer</span></figcaption>
           <div class="tri">
@@ -166,7 +155,7 @@
       <div class="dash-grid">
         <figure class="card chart-card">
           <figcaption><strong>Customer Satisfaction Index by depot</strong><span>Click a depot to see its results. Circle size shows responses; faded circles have fewer than {{ q.min_sample }}. Locations are approximate</span></figcaption>
-          <div class="chart chart-map" data-chart="map"></div>
+          <div class="chart chart-map" data-chart="map" data-tiles="{% url 'survey:tile' 9 8 7 %}"></div>
         </figure>
         <figure class="card chart-card">
           <figcaption><strong>By region</strong><span>Customer Satisfaction Index, 0–100</span></figcaption>
@@ -207,10 +196,6 @@
           <div class="chart" data-chart="c-items"></div>
         </figure>
         <figure class="card chart-card">
-          <figcaption><strong>Cost of an hour without power (C6)</strong><span>Responses</span></figcaption>
-          <div class="chart" data-chart="c6"></div>
-        </figure>
-        <figure class="card chart-card">
           <figcaption><strong>How interruptions were handled (C7)</strong><span>Share of business customers</span></figcaption>
           <div class="chart" data-chart="c7"></div>
         </figure>
@@ -238,7 +223,7 @@
   <div class="dash-panel" role="tabpanel" id="panel-views" aria-labelledby="tab-views" data-panel="views">
     <!-- 8. Views --------------------------------------------------------- -->
     <section class="dash-section" aria-labelledby="h-views">
-      <h2 id="h-views">Priorities and awareness</h2>
+      <h2 id="h-views">Priorities and channels</h2>
       <div class="dash-grid g-1-1">
         <figure class="card chart-card">
           <figcaption><strong>Top priorities for 2027 (E3)</strong><span>% of respondents who chose each, in their top three</span></figcaption>
@@ -247,14 +232,6 @@
         <figure class="card chart-card">
           <figcaption><strong>Preferred channels for updates (E6)</strong><span>% of respondents, more than one allowed</span></figcaption>
           <div class="chart" data-chart="e6"></div>
-        </figure>
-        <figure class="card chart-card">
-          <figcaption><strong>Knows load shedding from a fault (E4)</strong><span>Share of respondents</span></figcaption>
-          <div class="chart" data-chart="e4"></div>
-        </figure>
-        <figure class="card chart-card">
-          <figcaption><strong>Sudden outage after a storm, no notice (E5)</strong><span>% of respondents; the correct answer is “A fault”</span></figcaption>
-          <div class="chart" data-chart="e5"></div>
         </figure>
       </div>
     </section>
